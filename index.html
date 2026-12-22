@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlipStream Tracker | FRC 11727</title>
+
+<!-- Google Fonts: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+
+<!-- Font Awesome 6.5.1 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+    theme: {
+        extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+            colors: {
+                navy_deep: '#071530',
+                primary: '#0f2b5b',
+                primary_light: '#1d4486',
+                accent_orange: '#f97316',
+                accent_orange_bright: '#fb923c',
+                accent_cyan: '#06b6d4',
+                accent_cyan_bright: '#22d3ee',
+            }
+        }
+    }
+};
+</script>
+
+<style>
+body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f3f6fb; color: #0f172a; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.kanban-col.drag-over { outline: 2px dashed #1d4486; outline-offset: -4px; background-color: rgba(29, 68, 134, 0.08); }
+.task-card { cursor: grab; }
+.task-card:active { cursor: grabbing; }
+.checkered-strip {
+    height: 6px;
+    background-image: repeating-conic-gradient(rgba(255, 255, 255, 0.92) 0% 25%, rgba(7, 21, 48, 0.95) 0% 50%);
+    background-size: 12px 12px;
+}
+.checkered-strip-subtle {
+    height: 5px;
+    background-image: repeating-conic-gradient(rgba(15, 43, 91, 0.14) 0% 25%, transparent 0% 50%);
+    background-size: 10px 10px;
+}
+.racing-accent-bar { background: linear-gradient(90deg, #071530 0%, #1d4486 45%, #06b6d4 75%, #f97316 100%); }
+.slipstream-hero-bg {
+    background:
+        repeating-linear-gradient(-28deg, rgba(34, 211, 238, 0.05) 0px, rgba(34, 211, 238, 0.05) 2px, transparent 2px, transparent 22px),
+        linear-gradient(135deg, #071530 0%, #0f2b5b 58%, #1d4486 100%);
+}
+.slipstream-nav-bg {
+    background:
+        repeating-linear-gradient(-25deg, rgba(34, 211, 238, 0.04) 0px, rgba(34, 211, 238, 0.04) 2px, transparent 2px, transparent 20px),
+        linear-gradient(90deg, #071530 0%, #0f2b5b 62%, #13356e 100%);
+}
+.brand-wordmark { font-style: italic; letter-spacing: -0.03em; }
+.cta-glow-orange { box-shadow: 0 6px 18px -4px rgba(249, 115, 22, 0.45); }
+</style>
+</head>
+<body class="min-h-screen antialiased selection:bg-accent_orange/20 selection:text-primary">
+
+<!-- Reusable Inline Twin-SS Aerodynamic Logo Emblem -->
+<svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+        <g id="slipstream-ss-mark">
+            <!-- Orange Left S -->
+            <path d="M58 14C44 9 23 11 19 23C16 32 25 36 37 39C45 41 49 44 47 49H25L21 56H48C56 56 62 50 60 41C58 33 47 30 37 27C30 25 31 20 39 19C46 18 53 20 57 22L58 14Z" fill="#f97316"/>
+            <path d="M10 43H27M7 49H23M13 55H21" stroke="#fb923c" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Cyan Right S -->
+            <path d="M108 14C94 9 73 11 69 23C66 32 75 36 87 39C95 41 99 44 97 49H75L71 56H98C106 56 112 50 110 41C108 33 97 30 87 27C80 25 81 20 89 19C96 18 103 20 107 22L108 14Z" fill="#06b6d4"/>
+            <!-- Checkered Tail -->
+            <path d="M106 43H114V49H106ZM114 49H122V55H114ZM100 49H108V55H100Z" fill="#22d3ee"/>
+            <!-- Wheels & White Connecting Linkage -->
+            <circle cx="48" cy="48" r="9.5" fill="#071530" stroke="#f97316" stroke-width="3"/>
+            <circle cx="80" cy="48" r="9.5" fill="#071530" stroke="#06b6d4" stroke-width="3"/>
+            <path d="M54 46L74 44L75 50L55 52Z" fill="#ffffff"/>
+            <circle cx="64" cy="48" r="4.5" fill="#071530" stroke="#ffffff" stroke-width="2"/>
+        </g>
+    </defs>
+</svg>
+
+<!-- ============================================================ -->
+<!-- 1. AUTHENTICATION SCREEN (NO HARDCODED PASSWORDS)            -->
+<!-- ============================================================ -->
+<div id="auth-screen" class="min-h-screen flex items-center justify-center slipstream-hero-bg p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-cyan-400/20">
+        <div class="slipstream-hero-bg px-8 pt-8 pb-6 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-accent_cyan_bright/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-accent_orange/25 rounded-full blur-2xl"></div>
+            <div class="relative z-10 flex flex-col items-center">
+                <svg width="136" height="70" viewBox="0 0 132 68" fill="none" class="mb-2 drop-shadow-[0_6px_16px_rgba(34,211,238,0.3)]"><use href="#slipstream-ss-mark"/></svg>
+                <h1 class="text-2xl sm:text-3xl font-black text-white brand-wordmark">SlipStream <span class="text-accent_orange">11727</span></h1>
+                <p class="text-cyan-200 text-xs font-semibold mt-1 tracking-wide"><i class="fa-solid fa-gauge-high text-accent_cyan_bright mr-1"></i>FRC Build Season Hours &amp; Task Tracker</p>
+            </div>
+        </div>
+        <div class="checkered-strip"></div>
+
+        <div class="flex border-b border-gray-200 bg-gray-50">
+            <button type="button" id="tab-signin" onclick="switchAuthMode('signin')" class="flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary bg-white transition">Sign In</button>
+            <button type="button" id="tab-signup" onclick="switchAuthMode('signup')" class="flex-1 py-3.5 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-gray-700 transition">New Account</button>
+        </div>
+
+        <div class="p-6 sm:p-7 space-y-4">
+            <div id="auth-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation shrink-0"></i><span id="auth-error-text"></span>
+            </div>
+
+            <!-- Sign In Form -->
+            <form id="signin-form" class="space-y-3.5">
+                <div>
+                    <label for="signin-email" class="block text-[11px] font-extrabold text-gray-600 uppercase mb-1">Email Address</label>
+                    <input type="email" id="signin-email" required placeholder="you@school.edu" autocomplete="email" class="w-full px-3.5 py-2.5 bg-gray-50 focus:bg-white border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition">
+                </div>
+                <div>
+                    <label for="signin-password" class="block text-[11px] font-extrabold text-gray-600 uppercase mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="signin-password" required placeholder="Enter your password" autocomplete="current-password" class="w-full pl-3.5 pr-10 py-2.5 bg-gray-50 focus:bg-white border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition">
+                        <button type="button" onclick="togglePasswordVisibility('signin-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary p-1" aria-label="Toggle password visibility"><i class="fa-regular fa-eye text-sm"></i></button>
+                    </div>
+                    <div class="flex justify-end mt-1">
+                        <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-bold text-primary hover:underline">Forgot password? (2FA)</button>
+                    </div>
+                </div>
+                <button type="submit" id="signin-submit-btn" class="w-full py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl shadow-md text-sm transition">Sign In to Workspace <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </form>
+
+            <!-- Sign Up Form (Student / Parent / Mentor) -->
+            <form id="signup-form" class="hidden space-y-3">
+                <div>
+                    <label class="block text-[11px] font-extrabold text-gray-600 uppercase mb-1.5">Account Type</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <label class="cursor-pointer"><input type="radio" name="signup-role" value="student" checked onchange="toggleSignupCompanyField()" class="peer sr-only"><div class="text-center py-2 px-1 rounded-xl border border-gray-300 text-[11px] font-bold text-gray-600 peer-checked:bg-primary peer-checked:text-white peer-checked:border-primary transition"><i class="fa-solid fa-user-graduate block mb-0.5"></i>Student</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="signup-role" value="parent" onchange="toggleSignupCompanyField()" class="peer sr-only"><div class="text-center py-2 px-1 rounded-xl border border-gray-300 text-[11px] font-bold text-gray-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:border-indigo-600 transition"><i class="fa-solid fa-people-roof block mb-0.5"></i>Parent</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="signup-role" value="mentor" onchange="toggleSignupCompanyField()" class="peer sr-only"><div class="text-center py-2 px-1 rounded-xl border border-gray-300 text-[11px] font-bold text-gray-600 peer-checked:bg-accent_cyan peer-checked:text-white peer-checked:border-accent_cyan transition"><i class="fa-solid fa-chalkboard-user block mb-0.5"></i>Mentor</div></label>
+                    </div>
+                </div>
+                <input type="text" id="signup-name" required placeholder="Full Name" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                <input type="email" id="signup-email" required placeholder="Email Address" autocomplete="email" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="password" id="signup-password" required minlength="6" placeholder="Password (min 6)" autocomplete="new-password" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                    <input type="password" id="signup-password-confirm" required minlength="6" placeholder="Confirm password" autocomplete="new-password" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div id="signup-company-wrapper" class="hidden">
+                    <input type="text" id="signup-company" placeholder="Company / Employer (For Volunteer Hours)" class="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div id="signup-subteam-single-wrap">
+                    <label for="signup-subteam" class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Primary Subteam</label>
+                    <select id="signup-subteam" required class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-primary"></select>
+                </div>
+                <div id="signup-subteams-multi-wrap" class="hidden space-y-1.5">
+                    <label class="block text-[11px] font-bold text-gray-600 uppercase">Subteams Mentored (Select 1+)</label>
+                    <div id="signup-mentor-subteam-pills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <button type="submit" id="signup-submit-btn" class="w-full py-2.5 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl cta-glow-orange text-sm transition">Create Account &amp; Join</button>
+            </form>
+
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                <span class="flex items-center gap-1.5">
+                    <span id="auth-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="auth-sync-label">Connecting to frc-doc-final...</span>
+                </span>
+                <span class="text-[11px] font-semibold text-primary"><i class="fa-solid fa-shield-halved mr-1"></i>Firebase Auth</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MAIN APPLICATION WORKSPACE                                   -->
+<!-- ============================================================ -->
+<div id="app-content" class="hidden flex-col min-h-screen">
+    <nav class="slipstream-nav-bg text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <div class="flex items-center space-x-2 cursor-pointer shrink-0" onclick="switchTab('dashboard'); closeMobileNav();">
+                    <svg width="70" height="36" viewBox="0 0 132 68" fill="none"><use href="#slipstream-ss-mark"/></svg>
+                    <div class="leading-tight">
+                        <span class="font-black text-base sm:text-lg brand-wordmark">SlipStream <span class="text-accent_orange">11727</span></span>
+                        <span class="hidden sm:block text-[10px] text-cyan-200 font-semibold -mt-0.5">FRC Build Tracker</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation (NO View As Role Switcher) -->
+                <div class="hidden xl:flex items-center gap-1 bg-white/5 border border-white/10 rounded-2xl p-1 overflow-x-auto no-scrollbar">
+                    <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Dashboard</button>
+                    <button type="button" data-tab="kanban" onclick="switchTab('kanban')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Tasks</button>
+                    <button type="button" data-tab="meetings" onclick="switchTab('meetings')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Meetings</button>
+                    <button type="button" data-tab="signups" onclick="switchTab('signups')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Sign-Ups</button>
+                    <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Calendar</button>
+                    <button type="button" data-tab="buyrequests" onclick="switchTab('buyrequests')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Buy</button>
+                    <button type="button" data-tab="reels" onclick="switchTab('reels')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Reels</button>
+                    <button type="button" data-tab="recaps" onclick="switchTab('recaps')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Recaps</button>
+                    <button type="button" data-tab="quotes" onclick="switchTab('quotes')" class="nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap">Quotes</button>
+                    <button type="button" id="nav-leads-btn" data-tab="leads" onclick="switchTab('leads')" class="hidden nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap text-cyan-200"><i class="fa-solid fa-user-tie mr-1"></i>Leads</button>
+                    <button type="button" id="nav-leaderboard-btn" data-tab="student" onclick="switchTab('student')" class="hidden nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold hover:bg-white/10 whitespace-nowrap text-amber-200"><i class="fa-solid fa-trophy mr-1"></i>Leaderboard</button>
+                    <button type="button" id="nav-admin-btn" data-tab="admin" onclick="switchTab('admin')" class="hidden nav-tab-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-400/20 text-amber-300 hover:bg-amber-400/30 whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1"></i>Admin</button>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="nav-log-hours-btn" data-tab="log" onclick="switchTab('log'); closeMobileNav();" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-extrabold bg-accent_orange hover:bg-orange-600 transition whitespace-nowrap cta-glow-orange">+ Log Hours</button>
+                    <button type="button" onclick="forceSaveAndSync(true)" class="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition" title="Sync Firestore">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="sync-status-text" class="hidden 2xl:inline">Live</span>
+                    </button>
+                    <button type="button" onclick="openEditProfileModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition" title="Edit Profile">
+                        <i class="fa-solid fa-user-circle text-accent_cyan_bright"></i>
+                        <span id="nav-user-name" class="hidden md:inline max-w-[96px] truncate">Member</span>
+                    </button>
+                    <button type="button" onclick="logout()" class="p-2 rounded-xl hover:bg-white/10 text-blue-200 hover:text-white transition" title="Sign Out"><i class="fa-solid fa-right-from-bracket"></i></button>
+                    <button type="button" onclick="toggleMobileNav()" class="xl:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white" aria-label="Toggle Menu"><i id="mobile-nav-icon" class="fa-solid fa-bars text-base"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobile-nav-menu" class="hidden xl:hidden border-t border-white/10 bg-navy_deep">
+            <div class="max-w-7xl mx-auto px-3 py-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-tab="dashboard" onclick="switchTab('dashboard'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Dashboard</button>
+                <button type="button" data-tab="kanban" onclick="switchTab('kanban'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Tasks</button>
+                <button type="button" data-tab="meetings" onclick="switchTab('meetings'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Meetings</button>
+                <button type="button" data-tab="signups" onclick="switchTab('signups'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Sign-Ups</button>
+                <button type="button" data-tab="calendar" onclick="switchTab('calendar'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Calendar</button>
+                <button type="button" data-tab="buyrequests" onclick="switchTab('buyrequests'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Buy Requests</button>
+                <button type="button" data-tab="reels" onclick="switchTab('reels'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Team Reels</button>
+                <button type="button" data-tab="recaps" onclick="switchTab('recaps'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Recaps</button>
+                <button type="button" data-tab="quotes" onclick="switchTab('quotes'); closeMobileNav();" class="nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left">Quote Wall</button>
+                <button type="button" id="mobile-nav-leads-btn" data-tab="leads" onclick="switchTab('leads'); closeMobileNav();" class="hidden nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left text-cyan-200">Leads Hub</button>
+                <button type="button" id="mobile-nav-leaderboard-btn" data-tab="student" onclick="switchTab('student'); closeMobileNav();" class="hidden nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold hover:bg-white/10 text-left text-amber-200">Leaderboard</button>
+                <button type="button" id="mobile-nav-admin-btn" data-tab="admin" onclick="switchTab('admin'); closeMobileNav();" class="hidden nav-tab-btn px-3 py-2 rounded-xl text-xs font-bold bg-amber-400/20 text-amber-300 text-left">Admin</button>
+            </div>
+        </div>
+        <div class="checkered-strip"></div>
+    </nav>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 3. DASHBOARD -->
+        <section id="view-dashboard" class="tab-content active space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-black text-gray-800">Welcome back, <span id="dash-user-name" class="text-primary">Member</span>!</h1>
+                    <p id="dash-user-role-line" class="text-sm text-gray-500">FRC 11727 SlipStream</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="switchTab('kanban')" class="px-4 py-2 bg-white hover:bg-gray-50 text-primary border border-gray-300 font-bold rounded-xl text-xs sm:text-sm">Task Board</button>
+                    <button type="button" id="dash-log-hours-btn" onclick="switchTab('log')" class="px-4 py-2 bg-accent_orange hover:bg-orange-600 text-white font-bold rounded-xl cta-glow-orange text-xs sm:text-sm">+ Log Hours</button>
+                </div>
+            </div>
+
+            <div id="dash-announce-banner" class="hidden"></div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="racing-accent-bar h-1"></div>
+                <div class="p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-black text-gray-800"><i class="fa-solid fa-bullhorn text-accent_orange mr-2"></i>Announcements</h2>
+                        <button id="announce-new-btn" type="button" onclick="openAnnounceModal()" class="hidden px-3 py-1.5 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs">+ Post</button>
+                    </div>
+                    <div id="dash-announcements" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm border-t-4 border-t-primary"><p class="text-xs font-bold text-gray-400 uppercase">Total Team Hours</p><p id="stat-total-hours" class="text-2xl font-black text-primary mt-1">0.00</p></div>
+                <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm border-t-4 border-t-accent_orange"><p class="text-xs font-bold text-gray-400 uppercase">Your Hours Logged</p><p id="stat-my-hours" class="text-2xl font-black text-accent_orange mt-1">0.00</p></div>
+                <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm border-t-4 border-t-accent_cyan"><p class="text-xs font-bold text-gray-400 uppercase">Active Tasks</p><p id="stat-active-tasks" class="text-2xl font-black text-accent_cyan mt-1">0</p></div>
+                <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm border-t-4 border-t-emerald-500"><p class="text-xs font-bold text-gray-400 uppercase">My Attendance (Wk / All)</p><p id="stat-my-attendance-pct" class="text-xl font-black text-emerald-600 mt-1">0.0% / 0.0%</p></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+                    <div class="flex justify-between items-center"><h2 class="text-base font-black text-gray-800">Recent Team Logs</h2><button type="button" onclick="switchTab('recaps')" class="text-xs font-bold text-primary hover:underline">View Recaps &rarr;</button></div>
+                    <div id="dash-recent-logs" class="space-y-2.5"></div>
+                </div>
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+                    <div class="flex justify-between items-center"><h2 class="text-base font-black text-gray-800">My Assigned Tasks</h2><button type="button" onclick="openTaskModal()" class="text-xs font-bold text-primary hover:underline">+ New Task</button></div>
+                    <div id="dash-my-tasks" class="space-y-2.5"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+                <div class="flex justify-between items-center"><h2 class="text-base font-black text-gray-800">Upcoming Meetings</h2><button type="button" onclick="switchTab('meetings')" class="text-xs font-bold text-primary hover:underline">All Meetings &rarr;</button></div>
+                <div id="dash-upcoming-meetings" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div><h2 class="text-base font-black text-gray-800"><i class="fa-solid fa-user-check text-emerald-600 mr-2"></i>My Attendance History</h2><p class="text-xs text-gray-500">Rolling 7-day weekly % and all-time % across team meetings.</p></div>
+                    <span id="dash-my-attendance-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">Wk 0.0% &bull; All 0.0%</span>
+                </div>
+                <div id="dash-my-attendance-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- 4. KANBAN TASK BOARD -->
+        <section id="view-kanban" class="tab-content space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-table-columns text-accent_cyan mr-2"></i>Task Board</h1><p class="text-sm text-gray-500">Drag across 5 columns, export all or per-board CSV, and submit work directly to Leads Hub.</p></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="kanban-subteam-filter" onchange="renderKanban()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-semibold"><option value="all">All Subteams</option></select>
+                    <button type="button" onclick="exportTasksCsv('all')" class="px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-bold text-primary hover:bg-gray-50"><i class="fa-solid fa-file-csv mr-1"></i>Export All Tasks</button>
+                    <select onchange="if(this.value){exportTasksCsv(this.value);this.value='';}" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-bold">
+                        <option value="">Export Board...</option>
+                        <option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option>
+                    </select>
+                    <button type="button" onclick="openArchiveModal()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-xs font-bold"><i class="fa-solid fa-box-archive mr-1"></i>Archived (<span id="archived-tasks-count">0</span>)</button>
+                    <button type="button" onclick="openTaskModal()" class="px-3.5 py-2 bg-primary hover:bg-primary_light text-white rounded-xl text-xs font-bold">+ New Task</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                <div class="kanban-col bg-gray-100/80 border border-gray-200 rounded-2xl p-3 space-y-2.5 min-h-[250px]" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleTaskDrop(event,'todo')"><div class="flex justify-between"><h2 class="text-xs font-extrabold uppercase text-gray-600">To Do</h2><span id="kanban-count-todo" class="px-2 py-0.5 rounded-full bg-gray-200 text-[11px] font-bold">0</span></div><div id="kanban-col-todo" class="space-y-2"></div></div>
+                <div class="kanban-col bg-blue-50/60 border border-blue-200 rounded-2xl p-3 space-y-2.5 min-h-[250px]" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleTaskDrop(event,'in_progress')"><div class="flex justify-between"><h2 class="text-xs font-extrabold uppercase text-primary">In Progress</h2><span id="kanban-count-in_progress" class="px-2 py-0.5 rounded-full bg-blue-100 text-primary text-[11px] font-bold">0</span></div><div id="kanban-col-in_progress" class="space-y-2"></div></div>
+                <div class="kanban-col bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2.5 min-h-[250px]" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleTaskDrop(event,'needs_review')"><div class="flex justify-between"><h2 class="text-xs font-extrabold uppercase text-amber-800">Needs Review</h2><span id="kanban-count-needs_review" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0</span></div><div id="kanban-col-needs_review" class="space-y-2"></div></div>
+                <div class="kanban-col bg-red-50/60 border border-red-200 rounded-2xl p-3 space-y-2.5 min-h-[250px]" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleTaskDrop(event,'blocked')"><div class="flex justify-between"><h2 class="text-xs font-extrabold uppercase text-red-700">Blocked</h2><span id="kanban-count-blocked" class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">0</span></div><div id="kanban-col-blocked" class="space-y-2"></div></div>
+                <div class="kanban-col bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3 space-y-2.5 min-h-[250px]" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleTaskDrop(event,'done')"><div class="flex justify-between"><h2 class="text-xs font-extrabold uppercase text-emerald-700">Done</h2><span id="kanban-count-done" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">0</span></div><div id="kanban-col-done" class="space-y-2"></div></div>
+            </div>
+        </section>
+
+        <!-- 5. MEETINGS & MENTOR SIGN-UP -->
+        <section id="view-meetings" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-users-line text-accent_orange mr-2"></i>Meetings &amp; Mentor Sign-Up</h1><p class="text-sm text-gray-500">Start/end times, location, mentor requests, and Lead/Admin-only meeting creation &amp; attendance.</p></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="meetings-tab-subteam-filter" onchange="renderMeetingsTab()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-semibold"><option value="all">All Subteams</option></select>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 cursor-pointer"><input type="checkbox" id="meetings-tab-mentor-only" onchange="renderMeetingsTab()" class="rounded text-accent_orange"><span>Mentor Needed</span></label>
+                    <button type="button" id="meetings-create-btn" onclick="openMeetingModal()" class="hidden px-4 py-2 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-xs">+ Create Meeting</button>
+                </div>
+            </div>
+            <div class="space-y-3"><h2 class="text-base font-black text-gray-800">Upcoming Meetings</h2><div id="meetings-tab-upcoming-list" class="space-y-3"></div></div>
+            <div class="space-y-3 pt-2"><h2 class="text-sm font-black text-gray-500 uppercase">Past Meetings</h2><div id="meetings-tab-past-list" class="space-y-2.5"></div></div>
+        </section>
+
+        <!-- 6. EVENT SIGN-UPS -->
+        <section id="view-signups" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-hand-holding-heart text-emerald-600 mr-2"></i>Event Sign-Ups</h1><p class="text-sm text-gray-500">Claim slots with notes. Creator (OP) or Admin can archive/restore.</p></div>
+                <div class="flex flex-wrap gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-bold cursor-pointer"><input type="checkbox" id="signups-show-archived" onchange="renderSignUpsTab()" class="rounded text-primary"><span>Show Archived</span></label>
+                    <button type="button" onclick="openSignUpEventModal()" class="px-4 py-2 bg-primary text-white font-bold rounded-xl text-xs">+ Create Sign-Up</button>
+                </div>
+            </div>
+            <div id="signups-events-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 7. SHARED TEAM CALENDAR -->
+        <section id="view-calendar" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-calendar-days text-accent_cyan mr-2"></i>Team Calendar</h1><p class="text-sm text-gray-500">Meetings in orange, shared events in cyan.</p></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openCalendarEventModal()" class="px-3.5 py-2 bg-white border border-gray-300 text-primary rounded-xl text-xs font-bold">+ Event</button>
+                    <button type="button" onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-bold">&lt;</button>
+                    <span id="calendar-month-label" class="text-sm font-black min-w-[120px] text-center"></span>
+                    <button type="button" onclick="changeCalendarMonth(1)" class="px-3 py-1.5 bg-white border rounded-lg text-xs font-bold">&gt;</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="racing-accent-bar h-1.5"></div>
+                <div class="p-4"><div class="grid grid-cols-7 text-center text-[11px] font-extrabold text-gray-400 uppercase pb-2"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div></div>
+            </div>
+        </section>
+
+        <!-- 8. BUY REQUESTS -->
+        <section id="view-buyrequests" class="tab-content space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-cart-shopping text-accent_orange mr-2"></i>Material Buy Requests</h1><p class="text-sm text-gray-500">Submit requests, copy or download CSV, owner/Admin delete.</p></div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="buyreq-status-filter" onchange="renderBuyRequests()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-semibold"><option value="all">All Statuses</option><option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Ordered">Ordered</option><option value="Received">Received</option><option value="Denied">Denied</option></select>
+                    <button type="button" onclick="exportBuyRequestsCsv('copy')" class="px-3 py-2 bg-white border border-gray-300 rounded-xl text-xs font-bold text-primary"><i class="fa-regular fa-copy mr-1"></i>Copy Buy CSV</button>
+                    <button type="button" onclick="exportBuyRequestsCsv('download')" class="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold"><i class="fa-solid fa-download mr-1"></i>Download Buy CSV</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <form id="buyreq-form" class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3 h-fit">
+                    <h2 class="text-base font-black">New Buy Request</h2>
+                    <input type="text" id="buyreq-item" required placeholder="Item Name" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <div class="grid grid-cols-2 gap-2"><input type="number" id="buyreq-qty" min="1" value="1" required class="px-3 py-2 border rounded-xl text-sm"><input type="number" id="buyreq-cost" step="0.01" min="0" placeholder="Unit $" class="px-3 py-2 border rounded-xl text-sm"></div>
+                    <select id="buyreq-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select>
+                    <input type="text" id="buyreq-vendor" placeholder="Vendor / Product Link (optional)" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <textarea id="buyreq-reason" rows="2" required placeholder="Reason / where used" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    <button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-xs sm:text-sm">Submit Request</button>
+                </form>
+                <div id="buyreq-list" class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- 9. TEAM REELS (CAMERA ONLY VIDEO + PHOTOS) -->
+        <section id="view-reels" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-camera text-accent_orange mr-2"></i>Team Reels</h1><p class="text-sm text-gray-500">Camera-captured videos &amp; photos only (50 MB max).</p></div>
+                <div class="flex flex-wrap gap-2">
+                    <select id="reels-subteam-filter" onchange="renderReels()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-semibold"><option value="all">All Subteams</option></select>
+                    <button type="button" id="reels-export-btn" onclick="adminExportReelsCSV()" class="hidden px-3 py-2 bg-purple-600 text-white font-bold rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i>Export Reels CSV</button>
+                    <button type="button" onclick="openReelModal()" class="px-4 py-2 bg-accent_orange text-white font-bold rounded-xl cta-glow-orange text-xs sm:text-sm"><i class="fa-solid fa-camera mr-1"></i>Post Video / Photo</button>
+                </div>
+            </div>
+            <div id="reels-feed" class="max-w-lg mx-auto space-y-5"></div>
+        </section>
+
+        <!-- 10. SUBTEAM RECAPS -->
+        <section id="view-recaps" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <h1 class="text-2xl font-black text-gray-800">Subteam Recaps</h1>
+                <div class="flex flex-wrap gap-2">
+                    <select id="recap-timeframe" onchange="generateRecap()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-bold"><option value="today">Today</option><option value="week" selected>Past 7 Days</option><option value="month">This Month</option><option value="all">All Time</option></select>
+                    <select id="recap-subteam" onchange="generateRecap()" class="px-3 py-2 border border-gray-300 rounded-xl bg-white text-xs font-bold"></select>
+                    <button type="button" onclick="copyRecapSummary()" class="px-3.5 py-2 bg-primary text-white font-bold rounded-xl text-xs"><i class="fa-solid fa-copy mr-1"></i>Copy Summary</button>
+                </div>
+            </div>
+            <div id="recap-content" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 11. QUOTE WALL -->
+        <section id="view-quotes" class="tab-content space-y-5">
+            <div class="flex justify-between items-center"><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-quote-left text-accent_cyan mr-2"></i>Quote Wall</h1><span id="quotes-count-badge" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-extrabold">0 quotes</span></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <form id="quote-form" class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3 h-fit">
+                    <h2 class="text-base font-black">Post a Quote</h2>
+                    <textarea id="quote-text" rows="3" maxlength="240" required placeholder="Quote (max 240 chars)..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    <input type="text" id="quote-speaker" maxlength="60" required placeholder="Who said it?" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <input type="text" id="quote-context" maxlength="80" placeholder="Context (optional)" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <button type="submit" class="w-full py-2.5 bg-accent_orange text-white font-bold rounded-xl cta-glow-orange text-xs sm:text-sm">Post Quote</button>
+                </form>
+                <div id="quotes-list" class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- 12. LEADS HUB (STRICTLY LEADS / ADMIN ONLY) -->
+        <section id="view-leads" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-user-tie text-accent_orange mr-2"></i>Leads Hub</h1><p class="text-sm text-gray-500">Task submissions inbox, shared docs, and meeting-end email triggers.</p></div>
+                <button type="button" onclick="openTaskModal()" class="px-4 py-2 bg-primary text-white font-bold rounded-xl text-xs">+ Assign Task</button>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div><h2 class="text-base font-black text-gray-800"><i class="fa-solid fa-envelope-circle-check text-accent_orange mr-2"></i>Meeting-End Emails</h2><p class="text-xs text-gray-500">Remind students to log hours and send mentor recap emails.</p></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="sendMeetingEndEmail('students')" class="px-3.5 py-2 bg-accent_orange text-white font-bold rounded-xl text-xs">Send Student Log Reminder</button>
+                    <button type="button" onclick="sendMeetingEndEmail('mentors')" class="px-3.5 py-2 bg-accent_cyan text-white font-bold rounded-xl text-xs">Send Mentor End Email</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <form id="lead-resource-form" class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3 h-fit">
+                    <h2 class="text-base font-black">Share Doc / Link</h2>
+                    <input type="text" id="lead-res-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <input type="url" id="lead-res-url" required placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="lead-res-subteam" class="px-3 py-2 border rounded-xl text-sm bg-white"></select>
+                        <select id="lead-res-kind" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="Resource">Shared Doc</option><option value="Submission">Submission</option><option value="Form">Form</option></select>
+                    </div>
+                    <textarea id="lead-res-note" rows="2" placeholder="Note (optional)" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    <button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-xs">Add Resource</button>
+                </form>
+                <div class="lg:col-span-2 space-y-5">
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
+                        <div class="flex justify-between items-center"><h2 class="text-base font-black"><i class="fa-solid fa-inbox text-primary mr-1.5"></i>Task Submissions Inbox</h2><span id="lead-submissions-count" class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">0</span></div>
+                        <div id="lead-task-submissions-list" class="space-y-2.5"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
+                        <input type="text" id="lead-res-search" oninput="renderLeadsDashboard()" placeholder="Search docs..." class="w-full px-3 py-2 border rounded-xl text-xs">
+                        <div id="lead-resources-list" class="space-y-2"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-gray-200 p-5 space-y-3">
+                        <h2 class="text-base font-black">Active Team Tasks</h2>
+                        <div id="lead-tasks-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOG HOURS -->
+        <section id="view-log" class="tab-content max-w-xl mx-auto">
+            <form id="log-form" class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="racing-accent-bar h-1.5"></div>
+                <div class="p-6 space-y-4">
+                    <h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-stopwatch text-accent_orange mr-2"></i>Log Build Hours</h1>
+                    <div class="grid grid-cols-2 gap-3"><select id="log-project" onchange="populateLogTasks()" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="log-task-link" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div>
+                    <div class="grid grid-cols-2 gap-3"><input type="date" id="log-date" required class="px-3 py-2 border rounded-xl text-sm"><input type="number" id="log-hours" step="0.25" min="0.25" max="24" required placeholder="Hours" class="px-3 py-2 border rounded-xl text-sm"></div>
+                    <textarea id="log-task" rows="3" required placeholder="What did you accomplish?" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    <input type="text" id="log-blockers" placeholder="Blockers (optional)" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-xl text-sm">Submit Hours Log</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 13. LEADERBOARD (ADMIN ONLY) -->
+        <section id="view-student" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-trophy text-amber-500 mr-2"></i>Team Leaderboard (Admin Only)</h1>
+                <div class="flex gap-2">
+                    <select id="leaderboard-subteam-select" onchange="handleLeaderboardSubteamChange()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"></select>
+                    <select id="student-select" onchange="renderStudentOverview()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"></select>
+                </div>
+            </div>
+            <div id="student-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+            <div id="student-logs" class="space-y-2.5"></div>
+            <div class="bg-white rounded-2xl border p-5 space-y-3">
+                <div class="flex justify-between items-center"><h2 class="text-base font-black">Subteam Meetings Completed</h2><span id="total-meetings-badge" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">0</span></div>
+                <div id="subteam-meetings-leaderboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- 14. ADMIN DASHBOARD (FIREBASE ROLE === 'admin' OR CLAIM) -->
+        <section id="view-admin" class="tab-content space-y-5">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div><h1 class="text-2xl font-black text-gray-800"><i class="fa-solid fa-shield-halved text-primary mr-2"></i>Admin Dashboard</h1><p class="text-sm text-gray-500">Unlocked securely via Firebase Auth role/claim (no hardcoded passcode).</p></div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-gray-200">
+                <button type="button" data-admin-sec="leads" onclick="switchAdminSection('leads')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold bg-primary text-white">Leads &amp; Overview</button>
+                <button type="button" data-admin-sec="roster" onclick="switchAdminSection('roster')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Full Roster</button>
+                <button type="button" data-admin-sec="attendance" onclick="switchAdminSection('attendance')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Attendance</button>
+                <button type="button" data-admin-sec="buy" onclick="switchAdminSection('buy')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Buy Requests</button>
+                <button type="button" data-admin-sec="exports" onclick="switchAdminSection('exports')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Exports &amp; Projects</button>
+                <button type="button" data-admin-sec="email" onclick="switchAdminSection('email')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100">Email Automation</button>
+            </div>
+
+            <div id="admin-sec-leads" class="admin-sec-panel bg-white rounded-2xl border p-5 space-y-4">
+                <form id="admin-add-lead-spot-form" class="flex gap-2 max-w-md"><input type="text" id="admin-new-lead-spot" required placeholder="Add custom lead spot..." class="flex-1 px-3 py-2 border rounded-xl text-xs"><button type="submit" class="px-4 py-2 bg-accent_cyan text-white font-bold rounded-xl text-xs">+ Add Spot</button></form>
+                <div id="admin-subteam-leads-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+            <div id="admin-sec-roster" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-3"><h2 class="text-base font-black">Full Team Roster &amp; Attendance %</h2><div id="admin-roster-list" class="space-y-2.5"></div></div>
+            <div id="admin-sec-attendance" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-3"><div class="flex justify-between items-center"><h2 class="text-base font-black">Everyone's Attendance</h2><span id="admin-attendance-total-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0</span></div><div id="admin-all-attendance-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div></div>
+            <div id="admin-sec-buy" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-3"><h2 class="text-base font-black">Buy Requests Queue</h2><div id="admin-buy-list" class="space-y-2"></div></div>
+            <div id="admin-sec-exports" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-4">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="adminExportLogsCSV()" class="px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold">Student Hours CSV</button>
+                    <button type="button" onclick="adminExportMentorLogsCSV()" class="px-4 py-2.5 bg-cyan-600 text-white rounded-xl text-xs font-bold">Mentor Hours CSV</button>
+                    <button type="button" onclick="adminExportReelsCSV()" class="px-4 py-2.5 bg-purple-600 text-white rounded-xl text-xs font-bold">Team Reels CSV</button>
+                    <button type="button" onclick="exportTasksCsv('all')" class="px-4 py-2.5 bg-primary text-white rounded-xl text-xs font-bold">All Tasks CSV</button>
+                    <button type="button" onclick="exportBuyRequestsCsv('download')" class="px-4 py-2.5 bg-accent_orange text-white rounded-xl text-xs font-bold">Buy Requests CSV</button>
+                </div>
+                <form id="admin-add-project-form" class="flex gap-2 max-w-md"><input type="text" id="admin-new-project-name" required placeholder="New project..." class="flex-1 px-3 py-2 border rounded-xl text-xs"><button type="submit" class="px-4 py-2 bg-primary text-white font-bold rounded-xl text-xs">Add Project</button></form>
+                <div id="admin-projects-list" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div id="admin-sec-email" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h2 class="text-base font-black">Email Relay &amp; Automated Templates</h2>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="runManualAutoCheck()" class="px-3 py-1.5 bg-gray-100 rounded-xl text-xs font-bold">Manual Check</button>
+                        <button type="button" onclick="saveTaskEmailSettings()" class="px-3.5 py-1.5 bg-primary text-white rounded-xl text-xs font-bold">Save Settings</button>
+                    </div>
+                </div>
+                <input type="url" id="admin-email-relay-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border rounded-xl text-xs font-mono">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-xl bg-blue-50 border space-y-1.5"><div class="flex justify-between font-bold text-primary"><span>Task Assigned Email</span><input type="checkbox" id="toggle-auto-assign" checked></div><input id="assigned-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="assigned-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div>
+                    <div class="p-3 rounded-xl bg-amber-50 border space-y-1.5"><div class="flex justify-between font-bold text-amber-900"><span>Stale (3+ days) <span id="stale-task-count-badge" class="ml-1 px-1.5 rounded bg-amber-200">0</span></span><input type="checkbox" id="toggle-auto-stale" checked></div><input id="stale-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="stale-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div>
+                    <div class="p-3 rounded-xl bg-red-50 border space-y-1.5"><div class="flex justify-between font-bold text-red-900"><span>24h Deadline <span id="deadline-task-count-badge" class="ml-1 px-1.5 rounded bg-red-200">0</span></span><input type="checkbox" id="toggle-auto-deadline" checked></div><input id="deadline-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="deadline-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div>
+                    <div class="p-3 rounded-xl bg-orange-50 border space-y-1.5"><div class="font-bold text-orange-900">Meeting End — Students (Log Hours Reminder)</div><input id="mtg-end-student-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="mtg-end-student-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div>
+                    <div class="p-3 rounded-xl bg-cyan-50 border space-y-1.5 lg:col-span-2"><div class="font-bold text-cyan-900">Meeting End — Mentors</div><input id="mtg-end-mentor-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="mtg-end-mentor-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- MODALS -->
+<div id="forgot-password-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Reset Password (2FA)</h3><button type="button" onclick="closeModal('forgot-password-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="forgot-pw-error" class="hidden text-xs font-bold text-red-600 bg-red-50 p-2 rounded-lg"></div><div id="forgot-pw-info" class="hidden text-xs font-bold text-primary bg-blue-50 p-2 rounded-lg"></div><form id="forgot-step1-form" class="space-y-3"><input type="email" id="forgot-identifier" required placeholder="Account Email" class="w-full px-3 py-2 border rounded-xl text-sm"><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Send 6-Digit Code</button></form><form id="forgot-password-form" class="hidden space-y-3"><input type="text" id="forgot-2fa-code" maxlength="6" required placeholder="000000" class="w-full px-3 py-2 border rounded-xl text-center font-black tracking-widest"><p class="text-[11px] text-gray-500">Use Firebase Password Reset email link sent via relay.</p><button type="button" onclick="resetForgotPasswordStep()" class="text-xs font-bold text-primary hover:underline">&larr; Back</button></form></div></div>
+
+<div id="edit-profile-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Edit Profile</h3><button type="button" onclick="closeModal('edit-profile-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="edit-profile-form" class="space-y-3"><input type="text" id="edit-prof-name" required class="w-full px-3 py-2 border rounded-xl text-sm"><input type="email" id="edit-prof-email" required readonly class="w-full px-3 py-2 border rounded-xl text-sm bg-gray-100"><div id="edit-prof-company-wrap" class="hidden"><input type="text" id="edit-prof-company" placeholder="Company" class="w-full px-3 py-2 border rounded-xl text-sm"></div><select id="edit-prof-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Save Profile</button></form></div></div>
+
+<div id="task-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"><div class="flex justify-between"><h3 id="task-modal-title" class="text-lg font-black">Task</h3><button type="button" onclick="closeModal('task-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="task-form" class="space-y-3"><input type="hidden" id="task-id"><input type="text" id="task-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><select id="task-project" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="task-subteam" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div><div class="grid grid-cols-2 gap-2"><select id="task-status" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option></select><input type="date" id="task-deadline" class="px-3 py-2 border rounded-xl text-sm"></div><textarea id="task-desc" rows="2" placeholder="Description" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><div id="task-assignees-box" class="flex flex-wrap gap-1.5 p-2.5 bg-gray-50 border rounded-xl max-h-32 overflow-y-auto"></div><div class="flex justify-between pt-2 border-t"><div id="task-edit-actions" class="hidden flex gap-2"><button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button><button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button></div><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save Task</button></div></form><div id="task-submission-wrap" class="hidden pt-3 border-t space-y-2"><h4 class="text-xs font-black uppercase text-primary">Submit Deliverable to Leads Hub</h4><input type="url" id="task-sub-url" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-xs"><textarea id="task-sub-note" rows="2" placeholder="Completion note..." class="w-full px-3 py-2 border rounded-xl text-xs"></textarea><button type="button" onclick="submitTaskDeliverable()" class="px-3.5 py-2 bg-accent_cyan text-white rounded-xl text-xs font-bold">Submit to Lead</button></div></div></div>
+
+<div id="archive-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Archived Tasks</h3><button type="button" onclick="closeModal('archive-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="archived-tasks-list" class="space-y-2"></div></div></div>
+
+<div id="meeting-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Meeting</h3><button type="button" onclick="closeModal('meeting-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="meeting-form" class="space-y-3"><input type="hidden" id="meeting-id"><input type="text" id="meeting-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="meeting-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><input type="time" id="meeting-start" required class="px-3 py-2 border rounded-xl text-sm"><input type="time" id="meeting-end" required class="px-3 py-2 border rounded-xl text-sm"></div><input type="text" id="meeting-location" required placeholder="Location (e.g., Shop Bay A)" class="w-full px-3 py-2 border rounded-xl text-sm"><select id="meeting-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><label class="flex items-center gap-2 text-xs font-bold text-amber-900"><input type="checkbox" id="meeting-mentor-needed">Request Mentor</label><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Save Meeting</button></form></div></div>
+
+<div id="attendance-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 id="att-modal-title" class="text-lg font-black">Mark Attendance</h3><button type="button" onclick="closeModal('attendance-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="att-modal-list" class="space-y-2 max-h-80 overflow-y-auto"></div><button type="button" onclick="closeModal('attendance-modal')" class="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold">Done</button></div></div>
+
+<div id="reel-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Camera Video or Photo</h3><button type="button" onclick="closeModal('reel-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="reel-form" class="space-y-3"><input type="file" id="reel-file" accept="video/*,image/*" capture="environment" required class="w-full px-3 py-2 border border-dashed rounded-xl text-xs bg-gray-50"><p id="reel-upload-status" class="hidden text-xs font-bold text-primary"></p><textarea id="reel-caption" rows="2" required placeholder="Caption..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><select id="reel-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><button type="submit" id="reel-submit-btn" class="w-full py-2.5 bg-accent_orange text-white font-bold rounded-xl text-sm">Post</button></form></div></div>
+
+<div id="announce-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Post Announcement</h3><button type="button" onclick="closeModal('announce-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="announce-form" class="space-y-3"><input type="text" id="ann-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><textarea id="ann-body" rows="3" required placeholder="Message..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><label class="flex items-center gap-2 text-xs font-bold text-red-700"><input type="checkbox" id="ann-urgent">Urgent</label><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Publish</button></form></div></div>
+
+<div id="signup-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">New Sign-Up Event</h3><button type="button" onclick="closeModal('signup-event-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="signup-event-form" class="space-y-3"><input type="text" id="sue-title" required placeholder="Event Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="sue-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><div class="flex justify-between items-center"><span class="text-xs font-bold uppercase text-gray-600">Slots</span><button type="button" onclick="addSignUpSlotRow()" class="text-xs font-bold text-emerald-700">+ Add Slot</button></div><div id="sue-slots-container" class="space-y-2"></div><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Publish</button></form></div></div>
+
+<div id="calendar-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Calendar Event</h3><button type="button" onclick="closeModal('calendar-event-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="calendar-event-form" class="space-y-3"><input type="hidden" id="cal-event-id"><input type="text" id="cal-event-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="cal-event-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><select id="cal-event-category" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>Build Day</option><option>Meeting</option><option>Competition</option><option>Deadline</option><option>Outreach</option></select><div class="flex justify-between"><button type="button" id="cal-event-delete-btn" onclick="deleteCurrentCalendarEvent()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button></div></form></div></div>
+
+<div id="message-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><h3 id="message-modal-title" class="text-lg font-black">Notice</h3><div id="message-modal-body" class="text-sm text-gray-600"></div><div class="flex justify-end"><button type="button" onclick="closeModal('message-modal')" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">OK</button></div></div></div>
+<div id="confirm-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><h3 id="confirm-modal-title" class="text-lg font-black">Confirm</h3><p id="confirm-modal-body" class="text-sm text-gray-600"></p><div class="flex justify-end gap-2"><button type="button" id="confirm-modal-cancel" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button><button type="button" id="confirm-modal-ok" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">Confirm</button></div></div></div>
+<div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+<!-- ============================================================ -->
+<!-- FIREBASE v11.6.1 APPLICATION LOGIC (frc-doc-final)           -->
+<!-- ============================================================ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAnalytics, isSupported as isAnalyticsSupported } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyB3upGQrMuD1Jl4HngrKSUs223IAvP6q4w",
+    authDomain: "frc-doc-final.firebaseapp.com",
+    projectId: "frc-doc-final",
+    storageBucket: "frc-doc-final.firebasestorage.app",
+    messagingSenderId: "675419899596",
+    appId: "1:675419899596:web:a89a90e5f577ff720a6469",
+    measurementId: "G-3JLXVJ4END"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+const storage = getStorage(firebaseApp);
+let analytics = null;
+isAnalyticsSupported().then(ok => { if (ok) analytics = getAnalytics(firebaseApp); }).catch(() => {});
+
+const SUBTEAMS = ['Mechanical', 'CAD', 'Programming', 'Electrical', 'Strategy', 'Business', 'Outreach', 'Media/PR', 'Documentation'];
+const EMAIL_SETTINGS_KEY = 'slipstream_11727_email_settings';
+const DEFAULT_EMAIL_SETTINGS = {
+    emailRelayUrl: '', autoAssignEnabled: true, autoStaleEnabled: true, autoDeadlineEnabled: true,
+    assignedSubject: 'FRC 11727 — Task Assigned: {{taskTitle}}',
+    assignedBody: 'Hi {{assignees}},\n\nYou have been assigned "{{taskTitle}}" ({{subteam}}).',
+    staleSubject: 'FRC 11727 — Stale Task: {{taskTitle}}',
+    staleBody: 'Task "{{taskTitle}}" has not been updated in 3+ days.',
+    deadlineSubject: 'FRC 11727 — 24h Deadline: {{taskTitle}}',
+    deadlineBody: 'Reminder: "{{taskTitle}}" is due within 24 hours.',
+    meetingEndStudentSubject: 'FRC 11727 — Remember to Log Your Build Hours!',
+    meetingEndStudentBody: 'Hi Team,\n\nToday\'s meeting has ended—please log your hours before the end of the day.',
+    meetingEndMentorSubject: 'FRC 11727 — Thank You for Mentoring Today!',
+    meetingEndMentorBody: 'Hi Mentors,\n\nThank you for supporting today\'s meeting!'
+};
+let emailSettings = (() => { try { return { ...DEFAULT_EMAIL_SETTINGS, ...JSON.parse(localStorage.getItem(EMAIL_SETTINGS_KEY) || '{}') }; } catch { return { ...DEFAULT_EMAIL_SETTINGS }; } })();
+
+let state = {
+    students: [], projects: [{ id: 'proj_robot', name: '2026 Competition Robot' }],
+    tasks: [], taskSubmissions: [], logs: [], mentorLogs: [], meetings: [],
+    calendarEvents: [], attendance: [], buyRequests: [], subteamLeads: {},
+    signUpEvents: [], announcements: [], reels: [], leadResources: [], quotes: []
+};
+let currentUser = null, isAdmin = false, activeTab = 'dashboard', draggedTaskId = null;
+let calCursor = new Date(), selectedMentorSubteams = new Set(['Mechanical']), openReelComments = new Set(), unsubs = [];
+
+const gid = (p = 'id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const daysAgoStr = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const safeUrl = (u) => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+const isLeadOrAdmin = () => isAdmin || (Boolean(currentUser?.id) && Object.values(state.subteamLeads || {}).includes(currentUser.id));
+
+window.openModal = (id) => { const m = document.getElementById(id); m?.classList.remove('hidden'); m?.classList.add('flex'); };
+window.closeModal = (id) => { const m = document.getElementById(id); m?.classList.add('hidden'); m?.classList.remove('flex'); };
+function showToast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `${type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-primary' : 'bg-emerald-600'} text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto`;
+    el.textContent = msg; document.getElementById('toast-container').appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+function showMessage(title, body, isHtml = false) {
+    document.getElementById('message-modal-title').textContent = title;
+    const b = document.getElementById('message-modal-body');
+    if (isHtml) b.innerHTML = body; else b.textContent = body;
+    openModal('message-modal');
+}
+function showConfirm(title, body) {
+    return new Promise(res => {
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-body').textContent = body;
+        openModal('confirm-modal');
+        const ok = document.getElementById('confirm-modal-ok'), no = document.getElementById('confirm-modal-cancel');
+        const done = (v) => { closeModal('confirm-modal'); ok.onclick = null; no.onclick = null; res(v); };
+        ok.onclick = () => done(true); no.onclick = () => done(false);
+    });
+}
+function setSync(status, label) {
+    const cls = status === 'online' ? 'bg-emerald-400' : status === 'offline' ? 'bg-red-500' : 'bg-amber-400 animate-pulse';
+    ['sync-status-dot', 'auth-sync-dot'].forEach(id => { const e = document.getElementById(id); if (e) e.className = `w-2 h-2 rounded-full ${cls}`; });
+    const a = document.getElementById('auth-sync-label'); if (a) a.textContent = label;
+    const t = document.getElementById('sync-status-text'); if (t) t.textContent = label;
+}
+function copyText(text, msg = 'Copied!') {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(msg);
+}
+function downloadCsv(filename, rows) {
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
+}
+function getAttendanceStats(uid) {
+    const wkCut = daysAgoStr(7), wkM = state.meetings.filter(m => m.date >= wkCut);
+    const has = (m) => (m.attendees || []).includes(uid) || state.attendance.some(a => a.meetingId === m.id && a.studentId === uid);
+    const allHit = state.meetings.filter(has).length, wkHit = wkM.filter(has).length;
+    return { weekPct: wkM.length ? ((wkHit / wkM.length) * 100).toFixed(1) : '0.0', allPct: state.meetings.length ? ((allHit / state.meetings.length) * 100).toFixed(1) : '0.0', allHit };
+}
+async function dispatchEmail(toEmails, subject, body) {
+    const list = (Array.isArray(toEmails) ? toEmails : [toEmails]).filter(Boolean);
+    if (!list.length) return;
+    const relayUrl = (emailSettings.emailRelayUrl || '').trim();
+    if (relayUrl) {
+        try { await fetch(relayUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ to: list, subject, body }) }); showToast('Email dispatched via relay!'); }
+        catch (err) { showMessage('Email Error', err.message); }
+    } else {
+        showMessage('Email Ready (No Relay URL)', `<a href="mailto:${encodeURIComponent(list.join(','))}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" class="underline font-bold text-primary">Open in email app</a>`, true);
+    }
+}
+
+// ---------------- AUTH & REAL-TIME LISTENERS ----------------
+function clearListeners() { unsubs.forEach(fn => { try { fn(); } catch {} }); unsubs = []; }
+function startFirestoreListeners() {
+    clearListeners(); setSync('syncing', 'Syncing...');
+    const cols = ['students', 'projects', 'tasks', 'taskSubmissions', 'logs', 'mentorLogs', 'meetings', 'calendarEvents', 'attendance', 'buyRequests', 'signUpEvents', 'announcements', 'reels', 'leadResources', 'quotes'];
+    cols.forEach(name => {
+        unsubs.push(onSnapshot(collection(db, name), snap => {
+            const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            state[name] = (name === 'projects' && !items.length) ? [{ id: 'proj_robot', name: '2026 Competition Robot' }] : items;
+            if (currentUser) { const fresh = state.students.find(s => s.id === currentUser.id); if (fresh) currentUser = fresh; }
+            setSync('online', 'Live Sync'); renderAll();
+        }, err => console.warn(name, err.message)));
+    });
+    unsubs.push(onSnapshot(doc(db, 'settings', 'subteamLeads'), s => { state.subteamLeads = s.exists() ? (s.data() || {}) : {}; syncNav(); renderAll(); }));
+    unsubs.push(onSnapshot(doc(db, 'settings', 'emailAutomation'), s => { if (s.exists()) { emailSettings = { ...DEFAULT_EMAIL_SETTINGS, ...s.data() }; try { localStorage.setItem(EMAIL_SETTINGS_KEY, JSON.stringify(emailSettings)); } catch {} } }));
+}
+
+window.forceSaveAndSync = async (notify) => {
+    setSync('syncing', 'Refreshing...');
+    await Promise.allSettled(['students', 'projects', 'tasks', 'taskSubmissions', 'logs', 'meetings', 'buyRequests', 'signUpEvents', 'announcements', 'reels', 'leadResources', 'quotes'].map(async n => {
+        const s = await getDocs(collection(db, n)); state[n] = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    }));
+    setSync('online', 'Live Sync'); renderAll(); if (notify) showToast('Synced with frc-doc-final!');
+};
+
+onAuthStateChanged(auth, async (fbUser) => {
+    if (!fbUser) {
+        clearListeners(); currentUser = null; isAdmin = false;
+        document.getElementById('app-content').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        setSync('online', 'Ready (frc-doc-final)'); return;
+    }
+    try {
+        const token = await fbUser.getIdTokenResult();
+        const snap = await getDoc(doc(db, 'students', fbUser.uid));
+        const profile = snap.exists() ? { id: fbUser.uid, ...snap.data() } : { id: fbUser.uid, name: fbUser.displayName || fbUser.email, email: fbUser.email, role: 'student', subteam: SUBTEAMS[0], subteams: [SUBTEAMS[0]] };
+        currentUser = profile;
+        isAdmin = token.claims.admin === true || profile.role === 'admin';
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('app-content').classList.remove('hidden');
+        document.getElementById('app-content').classList.add('flex');
+        startFirestoreListeners(); syncNav(); switchTab('dashboard');
+    } catch (err) { showMessage('Sign-In Error', err.message); }
+});
+
+function syncNav() {
+    const canLead = isLeadOrAdmin();
+    ['nav-leads-btn', 'mobile-nav-leads-btn'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !canLead));
+    ['nav-leaderboard-btn', 'mobile-nav-leaderboard-btn'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !isAdmin));
+    ['nav-admin-btn', 'mobile-nav-admin-btn'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !isAdmin));
+    document.getElementById('announce-new-btn')?.classList.toggle('hidden', !canLead);
+    document.getElementById('meetings-create-btn')?.classList.toggle('hidden', !canLead);
+    document.getElementById('reels-export-btn')?.classList.toggle('hidden', !isAdmin);
+    if (currentUser) document.getElementById('nav-user-name').textContent = currentUser.name || 'Member';
+}
+
+window.togglePasswordVisibility = (id, btn) => { const i = document.getElementById(id); if (i) i.type = i.type === 'password' ? 'text' : 'password'; };
+window.switchAuthMode = (m) => { const i = m === 'signin'; document.getElementById('signin-form').classList.toggle('hidden', !i); document.getElementById('signup-form').classList.toggle('hidden', i); document.getElementById('auth-error').classList.add('hidden'); };
+window.toggleSignupCompanyField = () => { const isM = document.querySelector('input[name="signup-role"]:checked')?.value === 'mentor'; document.getElementById('signup-company-wrapper').classList.toggle('hidden', !isM); document.getElementById('signup-subteam-single-wrap').classList.toggle('hidden', isM); document.getElementById('signup-subteams-multi-wrap').classList.toggle('hidden', !isM); };
+function renderMentorPills() { document.getElementById('signup-mentor-subteam-pills').innerHTML = SUBTEAMS.map(s => `<button type="button" onclick="toggleMentorSub('${s}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${selectedMentorSubteams.has(s) ? 'bg-accent_cyan text-white border-accent_cyan' : 'bg-white text-gray-600'}">${s}</button>`).join(''); }
+window.toggleMentorSub = (s) => { if (selectedMentorSubteams.has(s)) { if (selectedMentorSubteams.size > 1) selectedMentorSubteams.delete(s); } else selectedMentorSubteams.add(s); renderMentorPills(); };
+window.logout = () => signOut(auth);
+window.toggleMobileNav = () => { const m = document.getElementById('mobile-nav-menu'), ic = document.getElementById('mobile-nav-icon'); const h = m.classList.toggle('hidden'); ic.className = h ? 'fa-solid fa-bars text-base' : 'fa-solid fa-xmark text-base'; };
+window.closeMobileNav = () => { document.getElementById('mobile-nav-menu').classList.add('hidden'); document.getElementById('mobile-nav-icon').className = 'fa-solid fa-bars text-base'; };
+window.switchTab = (tab) => {
+    if (tab === 'leads' && !isLeadOrAdmin()) return showToast('Leads Hub is restricted to Leads & Admin', 'error');
+    if ((tab === 'admin' || tab === 'student') && !isAdmin) return showToast('Admin access required', 'error');
+    activeTab = tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.toggle('active', el.id === `view-${tab}`));
+    document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.toggle('bg-white/20', b.getAttribute('data-tab') === tab));
+    renderAll();
+};
+
+function renderAll() {
+    if (!currentUser) return;
+    renderDashboard();
+    if (activeTab === 'kanban') renderKanban();
+    if (activeTab === 'meetings') renderMeetingsTab();
+    if (activeTab === 'signups') renderSignUpsTab();
+    if (activeTab === 'calendar') renderCalendar();
+    if (activeTab === 'buyrequests') renderBuyRequests();
+    if (activeTab === 'reels') renderReels();
+    if (activeTab === 'recaps') generateRecap();
+    if (activeTab === 'quotes') renderQuotesWall();
+    if (activeTab === 'leads' && isLeadOrAdmin()) renderLeadsDashboard();
+    if (activeTab === 'log') populateLogForm();
+    if (activeTab === 'student' && isAdmin) renderLeaderboard();
+    if (activeTab === 'admin' && isAdmin) renderAdmin();
+}
+
+function renderDashboard() {
+    document.getElementById('dash-user-name').textContent = currentUser.name || 'Member';
+    document.getElementById('dash-user-role-line').textContent = `${isAdmin ? 'Admin' : isLeadOrAdmin() ? 'Subteam Lead' : (currentUser.role || 'student').toUpperCase()} • ${currentUser.subteam || ''}`;
+    const totalH = state.logs.reduce((s, l) => s + Number(l.hours || 0), 0);
+    const myH = state.logs.filter(l => l.studentId === currentUser.id).reduce((s, l) => s + Number(l.hours || 0), 0);
+    const att = getAttendanceStats(currentUser.id);
+    document.getElementById('stat-total-hours').textContent = totalH.toFixed(2);
+    document.getElementById('stat-my-hours').textContent = myH.toFixed(2);
+    document.getElementById('stat-active-tasks').textContent = state.tasks.filter(t => !t.archived && t.status !== 'done').length;
+    document.getElementById('stat-my-attendance-pct').textContent = `${att.weekPct}% / ${att.allPct}%`;
+    document.getElementById('dash-my-attendance-badge').textContent = `Wk ${att.weekPct}% • All ${att.allPct}%`;
+    const anns = [...state.announcements].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const urgent = anns.find(a => a.priority === 'urgent' && !(a.readBy || []).includes(currentUser.id));
+    const banner = document.getElementById('dash-announce-banner');
+    banner.classList.toggle('hidden', !urgent);
+    if (urgent) banner.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 flex justify-between gap-3"><div><div class="text-xs font-black text-red-800 uppercase">Urgent</div><div class="text-sm font-bold">${esc(urgent.title)}</div><div class="text-xs text-gray-700">${esc(urgent.body)}</div></div><button type="button" onclick="markAnnRead('${urgent.id}')" class="px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-bold h-fit">Got it</button></div>`;
+    document.getElementById('dash-announcements').innerHTML = anns.slice(0, 4).map(a => `<div class="p-3 rounded-xl border bg-gray-50"><div class="text-xs font-black">${esc(a.title)}</div><p class="text-xs text-gray-600">${esc(a.body)}</p><p class="text-[10px] text-gray-400 mt-1">${esc(a.createdByName || '')}</p></div>`).join('') || `<p class="text-xs text-gray-400 italic">No announcements.</p>`;
+    document.getElementById('dash-recent-logs').innerHTML = [...state.logs].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5).map(l => `<div class="p-3 rounded-xl border bg-gray-50 flex justify-between"><span class="text-xs font-bold">${esc(l.studentName || 'Member')} • ${esc(l.description || '')}</span><span class="text-xs font-black text-accent_orange">${Number(l.hours || 0).toFixed(2)}h</span></div>`).join('') || `<p class="text-xs text-gray-400 italic">No logs yet.</p>`;
+    document.getElementById('dash-my-tasks').innerHTML = state.tasks.filter(t => !t.archived && (t.assignees || []).includes(currentUser.id)).map(t => `<div onclick="openTaskModal('${t.id}')" class="p-3 rounded-xl border hover:border-primary cursor-pointer"><div class="text-xs font-bold">${esc(t.title)}</div><div class="text-[10px] text-gray-500">${esc(t.subteam || '')}</div></div>`).join('') || `<p class="text-xs text-gray-400 italic">No assigned tasks.</p>`;
+    document.getElementById('dash-upcoming-meetings').innerHTML = state.meetings.filter(m => !m.date || m.date >= todayStr()).slice(0, 5).map(m => `<div class="p-3 rounded-xl border bg-gray-50 flex flex-wrap justify-between gap-2"><span class="text-xs font-black">${esc(m.title)}</span><span class="text-[11px] text-gray-500">${esc(m.date)} • ${esc(m.startTime || m.time || '')}–${esc(m.endTime || '')} @ ${esc(m.location || 'TBD')}</span></div>`).join('') || `<p class="text-xs text-gray-400 italic">No upcoming meetings.</p>`;
+    document.getElementById('dash-my-attendance-list').innerHTML = state.meetings.filter(m => (m.attendees || []).includes(currentUser.id)).map(m => `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xs font-bold">${esc(m.title)}</div><div class="text-[10px] text-emerald-700">${esc(m.date)}</div></div>`).join('') || `<p class="text-xs text-gray-400 italic">No check-ins yet.</p>`;
+}
+window.markAnnRead = async (id) => updateDoc(doc(db, 'announcements', id), { readBy: arrayUnion(currentUser.id) });
+window.openAnnounceModal = () => { if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error'); document.getElementById('announce-form').reset(); openModal('announce-modal'); };
+
+window.renderKanban = () => {
+    const f = document.getElementById('kanban-subteam-filter'); if (f && f.options.length <= 1) f.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+    const sub = f?.value || 'all';
+    document.getElementById('archived-tasks-count').textContent = state.tasks.filter(t => t.archived).length;
+    ['todo', 'in_progress', 'needs_review', 'blocked', 'done'].forEach(st => {
+        const items = state.tasks.filter(t => !t.archived && (t.status || 'todo') === st && (sub === 'all' || t.subteam === sub));
+        document.getElementById(`kanban-count-${st}`).textContent = items.length;
+        document.getElementById(`kanban-col-${st}`).innerHTML = items.map(t => `<div draggable="true" ondragstart="draggedTaskId='${t.id}'" onclick="openTaskModal('${t.id}')" class="task-card bg-white rounded-xl p-3 border shadow-sm hover:border-primary"><div class="text-xs font-extrabold">${esc(t.title)}</div><div class="text-[10px] font-bold text-primary mt-1">${esc(t.subteam || '')}${t.deadline ? ' • ' + esc(t.deadline) : ''}</div></div>`).join('') || `<p class="text-[11px] text-gray-400 italic text-center py-4">Empty</p>`;
+    });
+};
+window.handleTaskDrop = async (e, st) => { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const t = state.tasks.find(x => x.id === draggedTaskId); draggedTaskId = null; if (!t || t.status === st) return; t.status = st; t.updatedAt = new Date().toISOString(); await setDoc(doc(db, 'tasks', t.id), t, { merge: true }); };
+window.openTaskModal = (id = null) => {
+    const ex = id ? state.tasks.find(x => x.id === id) : null;
+    document.getElementById('task-modal-title').textContent = ex ? 'Edit Task' : 'New Task';
+    document.getElementById('task-id').value = ex?.id || ''; document.getElementById('task-title').value = ex?.title || '';
+    document.getElementById('task-project').innerHTML = state.projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    document.getElementById('task-subteam').innerHTML = SUBTEAMS.map(s => `<option ${s === ex?.subteam ? 'selected' : ''}>${s}</option>`).join('');
+    document.getElementById('task-status').value = ex?.status || 'todo'; document.getElementById('task-deadline').value = ex?.deadline || '';
+    document.getElementById('task-desc').value = ex?.description || '';
+    const set = new Set(ex?.assignees || []);
+    document.getElementById('task-assignees-box').innerHTML = state.students.filter(s => !s.archived).map(u => `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id) ? 'checked' : ''}>${esc(u.name)}</label>`).join('');
+    document.getElementById('task-edit-actions').classList.toggle('hidden', !ex);
+    document.getElementById('task-delete-btn').classList.toggle('hidden', !ex || !isAdmin);
+    document.getElementById('task-submission-wrap').classList.toggle('hidden', !ex);
+    openModal('task-modal');
+};
+window.archiveCurrentTask = async () => { const t = state.tasks.find(x => x.id === document.getElementById('task-id').value); if (!t) return; t.archived = true; await setDoc(doc(db, 'tasks', t.id), t, { merge: true }); closeModal('task-modal'); showToast('Archived'); };
+window.deleteCurrentTask = async () => { if (!isAdmin) return; const id = document.getElementById('task-id').value; if (!(await showConfirm('Delete Task', 'Delete permanently?'))) return; await deleteDoc(doc(db, 'tasks', id)); closeModal('task-modal'); };
+window.openArchiveModal = () => { document.getElementById('archived-tasks-list').innerHTML = state.tasks.filter(t => t.archived).map(t => `<div class="p-3 bg-gray-50 border rounded-xl flex justify-between"><span class="text-xs font-bold">${esc(t.title)}</span><button type="button" onclick="restoreTask('${t.id}')" class="px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-bold">Restore</button></div>`).join('') || `<p class="text-xs text-gray-400 italic">None</p>`; openModal('archive-modal'); };
+window.restoreTask = async (id) => { const t = state.tasks.find(x => x.id === id); if (!t) return; t.archived = false; await setDoc(doc(db, 'tasks', id), t, { merge: true }); window.openArchiveModal(); };
+window.exportTasksCsv = (scope) => {
+    const list = scope === 'all' ? state.tasks : state.tasks.filter(t => !t.archived && (t.status || 'todo') === scope);
+    downloadCsv(`slipstream_tasks_${scope}_${todayStr()}.csv`, [['Title', 'Status', 'Archived', 'Subteam', 'Deadline', 'Assignees'], ...list.map(t => [t.title, t.status, t.archived ? 'yes' : 'no', t.subteam, t.deadline || '', (t.assignees || []).join('; ')])]);
+    showToast(`Exported ${list.length} task(s)`);
+};
+window.submitTaskDeliverable = async () => {
+    const t = state.tasks.find(x => x.id === document.getElementById('task-id').value); if (!t) return;
+    const url = safeUrl(document.getElementById('task-sub-url').value.trim()), note = document.getElementById('task-sub-note').value.trim();
+    if (!url && !note) return showToast('Enter a link or note', 'error');
+    const id = gid('tsub');
+    await setDoc(doc(db, 'taskSubmissions', id), { id, taskId: t.id, taskTitle: t.title, subteam: t.subteam || '', url, note, submittedById: currentUser.id, submittedByName: currentUser.name, createdAt: new Date().toISOString() }, { merge: true });
+    document.getElementById('task-sub-url').value = ''; document.getElementById('task-sub-note').value = ''; showToast('Submitted to Leads Hub!');
+};
+
+window.renderMeetingsTab = () => {
+    const f = document.getElementById('meetings-tab-subteam-filter'); if (f && f.options.length <= 1) f.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+    const sub = f?.value || 'all', mOnly = !!document.getElementById('meetings-tab-mentor-only')?.checked, canM = isLeadOrAdmin(), tStr = todayStr();
+    const list = state.meetings.filter(m => (!mOnly || m.mentorNeeded) && (sub === 'all' || m.subteam === sub || m.subteam === 'All Subteams'));
+    const card = (m) => {
+        const mentors = m.signedUpMentors || [], iSigned = mentors.some(x => x.id === currentUser.id);
+        return `<div class="bg-white rounded-2xl border ${m.mentorNeeded ? 'border-amber-300' : 'border-gray-200'} p-4 flex flex-wrap justify-between items-center gap-3"><div><div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-black">${esc(m.title)}</h3><span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">${esc(m.subteam || 'All')}</span>${m.mentorNeeded ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">Mentor Needed</span>` : ''}</div><p class="text-xs text-gray-500 mt-0.5">${esc(m.date)} • <strong>${esc(m.startTime || m.time || '')}–${esc(m.endTime || '')}</strong> • <i class="fa-solid fa-location-dot text-accent_orange mr-1"></i>${esc(m.location || 'TBD')} • ${(m.attendees || []).length} present</p></div><div class="flex flex-wrap gap-2">${currentUser.role === 'mentor' || isAdmin ? `<button type="button" onclick="toggleMentorSignUp('${m.id}')" class="px-3 py-1.5 ${iSigned ? 'bg-cyan-100 text-cyan-900' : 'bg-accent_cyan text-white'} rounded-lg text-xs font-bold">${iSigned ? 'Signed Up' : 'Mentor Sign Up'}</button>` : ''}${canM ? `<button type="button" onclick="toggleMentorReq('${m.id}')" class="px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs font-bold">${m.mentorNeeded ? 'Clear Req' : 'Request Mentor'}</button><button type="button" onclick="openAttendanceModal('${m.id}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">Attendance</button><button type="button" onclick="openMeetingModal('${m.id}')" class="px-3 py-1.5 bg-gray-100 rounded-lg text-xs font-bold">Edit</button>` : ''}</div></div>`;
+    };
+    document.getElementById('meetings-tab-upcoming-list').innerHTML = list.filter(m => !m.date || m.date >= tStr).map(card).join('') || `<p class="text-xs text-gray-400 italic">No upcoming meetings.</p>`;
+    document.getElementById('meetings-tab-past-list').innerHTML = list.filter(m => m.date && m.date < tStr).map(card).join('') || `<p class="text-xs text-gray-400 italic">No past meetings.</p>`;
+};
+window.openMeetingModal = (id = null) => {
+    if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error');
+    const ex = id ? state.meetings.find(x => x.id === id) : null;
+    document.getElementById('meeting-id').value = ex?.id || ''; document.getElementById('meeting-title').value = ex?.title || '';
+    document.getElementById('meeting-date').value = ex?.date || todayStr(); document.getElementById('meeting-start').value = ex?.startTime || '15:30'; document.getElementById('meeting-end').value = ex?.endTime || '17:30';
+    document.getElementById('meeting-location').value = ex?.location || ''; document.getElementById('meeting-mentor-needed').checked = !!ex?.mentorNeeded;
+    document.getElementById('meeting-subteam').innerHTML = `<option>All Subteams</option>` + SUBTEAMS.map(s => `<option ${s === ex?.subteam ? 'selected' : ''}>${s}</option>`).join('');
+    openModal('meeting-modal');
+};
+window.toggleMentorReq = async (id) => { if (!isLeadOrAdmin()) return; const m = state.meetings.find(x => x.id === id); if (!m) return; m.mentorNeeded = !m.mentorNeeded; await setDoc(doc(db, 'meetings', id), m, { merge: true }); };
+window.toggleMentorSignUp = async (id) => { const m = state.meetings.find(x => x.id === id); if (!m) return; const arr = [...(m.signedUpMentors || [])], idx = arr.findIndex(x => x.id === currentUser.id); if (idx >= 0) arr.splice(idx, 1); else arr.push({ id: currentUser.id, name: currentUser.name }); await updateDoc(doc(db, 'meetings', id), { signedUpMentors: arr, updatedAt: new Date().toISOString() }); };
+window.openAttendanceModal = (mid) => {
+    if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error');
+    const m = state.meetings.find(x => x.id === mid); if (!m) return;
+    document.getElementById('att-modal-title').textContent = `Attendance: ${m.title}`;
+    document.getElementById('att-modal-list').innerHTML = state.students.filter(s => !s.archived).map(u => {
+        const st = getAttendanceStats(u.id);
+        return `<label class="flex justify-between items-center p-2.5 bg-gray-50 border rounded-xl cursor-pointer"><span class="text-xs font-bold">${esc(u.name)} <span class="text-gray-400">(Wk ${st.weekPct}% / All ${st.allPct}%)</span></span><input type="checkbox" ${(m.attendees || []).includes(u.id) ? 'checked' : ''} onchange="leadToggleAtt('${mid}','${u.id}',this.checked)" class="rounded text-emerald-600"></label>`;
+    }).join('');
+    openModal('attendance-modal');
+};
+window.leadToggleAtt = async (mid, uid, checked) => {
+    if (!isLeadOrAdmin()) return;
+    await updateDoc(doc(db, 'meetings', mid), { attendees: checked ? arrayUnion(uid) : arrayRemove(uid) });
+    if (checked) await setDoc(doc(db, 'attendance', `att_${mid}_${uid}`), { meetingId: mid, studentId: uid, checkedInAt: new Date().toISOString() }, { merge: true });
+};
+
+window.openSignUpEventModal = () => { document.getElementById('signup-event-form').reset(); document.getElementById('sue-date').value = todayStr(); document.getElementById('sue-slots-container').innerHTML = ''; window.addSignUpSlotRow(); openModal('signup-event-modal'); };
+window.addSignUpSlotRow = () => { const r = document.createElement('div'); r.className = 'sue-slot-row flex gap-2'; r.innerHTML = `<input class="sue-label flex-1 px-2.5 py-1.5 border rounded-lg text-xs" placeholder="Item / Volunteer slot" required><input type="number" class="sue-qty w-16 px-2 py-1.5 border rounded-lg text-xs" min="1" value="1">`; document.getElementById('sue-slots-container').appendChild(r); };
+window.renderSignUpsTab = () => {
+    const showA = document.getElementById('signups-show-archived').checked;
+    document.getElementById('signups-events-list').innerHTML = state.signUpEvents.filter(e => showA ? true : !e.archived).map(ev => {
+        const canArch = isAdmin || ev.createdById === currentUser.id;
+        return `<div class="bg-white rounded-2xl border p-5 space-y-3 ${ev.archived ? 'opacity-60' : ''}"><div class="flex justify-between"><div><h3 class="text-base font-black">${esc(ev.title)} ${ev.archived ? '[Archived]' : ''}</h3><p class="text-xs text-gray-500">${esc(ev.date)} • OP: ${esc(ev.createdByName || '')}</p></div>${canArch ? `<button type="button" onclick="toggleArchSignUp('${ev.id}')" class="px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-xs font-bold">${ev.archived ? 'Restore' : 'Archive'}</button>` : ''}</div>${(ev.slots || []).map(sl => { const claims = sl.claims || [], mine = claims.some(c => c.userId === currentUser.id); return `<div class="p-3 bg-gray-50 border rounded-xl space-y-2"><div class="flex justify-between text-xs font-bold"><span>${esc(sl.label)}</span><span>${claims.length}/${sl.quantity || 1}</span></div><div class="text-[11px] text-gray-600">${claims.map(c => `<div><strong>${esc(c.name)}</strong>${c.note ? ` — <em>${esc(c.note)}</em>` : ''}</div>`).join('')}</div><div class="flex gap-2">${mine ? `<button type="button" onclick="claimSignUp('${ev.id}','${sl.id}','')" class="px-2.5 py-1 bg-gray-200 rounded-lg text-xs font-bold">Cancel</button>` : `<input id="sn-${ev.id}-${sl.id}" placeholder="Add note..." class="flex-1 px-2 py-1 border rounded-lg text-xs"><button type="button" onclick="claimSignUp('${ev.id}','${sl.id}',document.getElementById('sn-${ev.id}-${sl.id}').value)" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">Sign Up</button>`}</div></div>`; }).join('')}</div>`;
+    }).join('') || `<p class="text-xs text-gray-400 italic">No sign-up events.</p>`;
+};
+window.toggleArchSignUp = async (id) => { const ev = state.signUpEvents.find(x => x.id === id); if (!ev) return; ev.archived = !ev.archived; await setDoc(doc(db, 'signUpEvents', id), ev, { merge: true }); };
+window.claimSignUp = async (evId, slId, note) => { const ev = state.signUpEvents.find(x => x.id === evId), sl = ev?.slots?.find(x => x.id === slId); if (!sl) return; sl.claims = sl.claims || []; if (sl.claims.some(c => c.userId === currentUser.id)) sl.claims = sl.claims.filter(c => c.userId !== currentUser.id); else sl.claims.push({ userId: currentUser.id, name: currentUser.name, note }); await setDoc(doc(db, 'signUpEvents', evId), ev, { merge: true }); };
+
+window.changeCalendarMonth = (d) => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + d, 1); renderCalendar(); };
+window.openCalendarEventModal = (id = null) => { const ex = id ? state.calendarEvents.find(e => e.id === id) : null; document.getElementById('cal-event-id').value = ex?.id || ''; document.getElementById('cal-event-title').value = ex?.title || ''; document.getElementById('cal-event-date').value = ex?.date || todayStr(); document.getElementById('cal-event-delete-btn').classList.toggle('hidden', !ex); openModal('calendar-event-modal'); };
+window.deleteCurrentCalendarEvent = async () => { await deleteDoc(doc(db, 'calendarEvents', document.getElementById('cal-event-id').value)); closeModal('calendar-event-modal'); };
+function renderCalendar() {
+    const y = calCursor.getFullYear(), mo = calCursor.getMonth();
+    document.getElementById('calendar-month-label').textContent = calCursor.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+    let html = '';
+    for (let i = 0; i < first; i++) html += `<div class="min-h-[70px] bg-gray-50 rounded-xl"></div>`;
+    for (let d = 1; d <= days; d++) {
+        const ds = `${y}-${String(mo + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const pills = [...state.meetings.filter(m => m.date === ds).map(m => `<div class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold truncate">${esc(m.title)}</div>`), ...state.calendarEvents.filter(e => e.date === ds).map(e => `<div onclick="openCalendarEventModal('${e.id}')" class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold truncate cursor-pointer">${esc(e.title)}</div>`)].join('');
+        html += `<div class="min-h-[70px] p-1.5 border rounded-xl bg-white"><div class="text-[11px] font-extrabold">${d}</div>${pills}</div>`;
+    }
+    document.getElementById('calendar-grid').innerHTML = html;
+}
+
+window.renderBuyRequests = () => {
+    const s = document.getElementById('buyreq-subteam'); if (s && !s.options.length) s.innerHTML = SUBTEAMS.map(x => `<option>${x}</option>`).join('');
+    const f = document.getElementById('buyreq-status-filter')?.value || 'all';
+    document.getElementById('buyreq-list').innerHTML = state.buyRequests.filter(r => f === 'all' || (r.status || 'Pending') === f).map(r => {
+        const canDel = isAdmin || r.requestedById === currentUser.id, done = r.status === 'Received';
+        return `<div class="p-3.5 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/40' : 'bg-gray-50'} flex flex-wrap justify-between items-center gap-2"><div><div class="text-xs font-black ${done ? 'line-through text-gray-500' : ''}">${esc(r.itemName)} (x${r.quantity || 1})</div><div class="text-[11px] text-gray-500">${esc(r.subteam)} • $${Number(r.unitCost || 0).toFixed(2)} • ${esc(r.status || 'Pending')}</div></div><div class="flex gap-1.5">${isAdmin ? `<select onchange="setBuyStatus('${r.id}',this.value)" class="px-2 py-1 border rounded-lg bg-white text-xs">${['Pending','Approved','Ordered','Received','Denied'].map(st => `<option ${st === r.status ? 'selected' : ''}>${st}</option>`).join('')}</select>` : ''}${canDel ? `<button type="button" onclick="delBuy('${r.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div>`;
+    }).join('') || `<p class="text-xs text-gray-400 italic">No requests.</p>`;
+};
+window.setBuyStatus = (id, status) => updateDoc(doc(db, 'buyRequests', id), { status });
+window.delBuy = async (id) => { if (await showConfirm('Delete Request', 'Delete this buy request?')) deleteDoc(doc(db, 'buyRequests', id)); };
+window.exportBuyRequestsCsv = (mode) => {
+    const rows = [['Item', 'Qty', 'Unit Cost', 'Subteam', 'Status', 'By', 'Reason'], ...state.buyRequests.map(r => [r.itemName, r.quantity, r.unitCost, r.subteam, r.status, r.requestedByName, r.reason])];
+    if (mode === 'copy') return copyText(rows.map(r => r.join(',')).join('\n'), 'Buy requests CSV copied!');
+    downloadCsv(`slipstream_buy_requests_${todayStr()}.csv`, rows);
+};
+
+window.openReelModal = () => { document.getElementById('reel-form').reset(); document.getElementById('reel-subteam').innerHTML = SUBTEAMS.map(s => `<option>${s}</option>`).join(''); openModal('reel-modal'); };
+window.renderReels = () => {
+    const f = document.getElementById('reels-subteam-filter'); if (f && f.options.length <= 1) f.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+    const sub = f?.value || 'all';
+    document.getElementById('reels-feed').innerHTML = state.reels.filter(r => sub === 'all' || r.subteam === sub).map(r => {
+        const likes = r.likes || [], liked = likes.includes(currentUser.id), cmts = r.comments || [], open = openReelComments.has(r.id);
+        return `<article class="bg-white rounded-2xl border shadow-sm overflow-hidden"><div class="p-3.5 flex justify-between"><span class="text-sm font-black">${esc(r.authorName || '')}</span><span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">${esc(r.subteam || '')}</span></div>${r.mediaType === 'image' ? `<img src="${esc(r.url)}" class="w-full max-h-96 object-cover">` : `<video src="${esc(r.url)}" controls playsinline class="w-full max-h-96 bg-black"></video>`}<div class="p-4 space-y-2"><p class="text-xs font-semibold">${esc(r.caption || '')}</p><div class="flex gap-2"><button type="button" onclick="toggleReelLike('${r.id}',${liked})" class="px-3 py-1 rounded-lg border text-xs font-bold ${liked ? 'text-accent_orange border-accent_orange' : ''}"><i class="fa-solid fa-heart mr-1"></i>${likes.length}</button><button type="button" onclick="toggleReelCmt('${r.id}')" class="px-3 py-1 rounded-lg border text-xs font-bold"><i class="fa-regular fa-comment mr-1"></i>${cmts.length}</button></div><div class="${open ? '' : 'hidden'} space-y-1.5 pt-2 border-t">${cmts.map(c => `<div class="p-2 bg-gray-50 rounded-lg text-xs"><strong>${esc(c.authorName)}:</strong> ${esc(c.text)}</div>`).join('')}<form onsubmit="addReelCmt(event,'${r.id}')" class="flex gap-2"><input required class="flex-1 px-2 py-1 border rounded-lg text-xs" placeholder="Comment..."><button class="px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-bold">Post</button></form></div></div></article>`;
+    }).join('') || `<p class="text-xs text-gray-400 italic text-center py-8">No reels yet.</p>`;
+};
+window.toggleReelLike = (id, liked) => updateDoc(doc(db, 'reels', id), { likes: liked ? arrayRemove(currentUser.id) : arrayUnion(currentUser.id) });
+window.toggleReelCmt = (id) => { if (openReelComments.has(id)) openReelComments.delete(id); else openReelComments.add(id); renderReels(); };
+window.addReelCmt = async (e, id) => { e.preventDefault(); const inp = e.target.querySelector('input'); await updateDoc(doc(db, 'reels', id), { comments: arrayUnion({ authorName: currentUser.name, text: inp.value.trim(), createdAt: new Date().toISOString() }) }); inp.value = ''; openReelComments.add(id); };
+window.adminExportReelsCSV = () => { if (!isAdmin) return; downloadCsv(`slipstream_reels_${todayStr()}.csv`, [['Date', 'Author', 'Subteam', 'Type', 'Caption', 'URL', 'Likes'], ...state.reels.map(r => [(r.createdAt || '').slice(0, 10), r.authorName, r.subteam, r.mediaType || 'video', r.caption, r.url, (r.likes || []).length])]); showToast('Exported Team Reels CSV!'); };
+
+window.generateRecap = () => {
+    const tf = document.getElementById('recap-timeframe')?.value || 'week', sub = document.getElementById('recap-subteam')?.value || 'all';
+    const cut = tf === 'today' ? todayStr() : tf === 'week' ? daysAgoStr(7) : tf === 'month' ? daysAgoStr(31) : '';
+    document.getElementById('recap-content').innerHTML = state.logs.filter(l => (!cut || l.date >= cut) && (sub === 'all' || l.subteam === sub)).map(l => `<div class="bg-white rounded-2xl border p-4 flex justify-between"><span class="text-xs font-bold">${esc(l.studentName)} • ${esc(l.description)}</span><span class="text-xs font-black text-accent_orange">${Number(l.hours || 0).toFixed(2)}h</span></div>`).join('') || `<p class="text-xs text-gray-400 italic">No logs.</p>`;
+};
+window.copyRecapSummary = () => copyText(document.getElementById('recap-content').innerText, 'Recap copied!');
+
+window.renderQuotesWall = () => {
+    document.getElementById('quotes-count-badge').textContent = `${state.quotes.length} quotes`;
+    document.getElementById('quotes-list').innerHTML = state.quotes.map(q => {
+        const likes = q.likes || [], liked = likes.includes(currentUser.id), canDel = isAdmin || q.submittedById === currentUser.id;
+        return `<div class="bg-white rounded-2xl border p-4 space-y-2 relative overflow-hidden"><div class="racing-accent-bar h-1 absolute top-0 left-0 right-0"></div><p class="text-sm font-bold pt-1">&ldquo;${esc(q.text)}&rdquo;</p><p class="text-xs font-extrabold text-primary">&mdash; ${esc(q.speaker)}</p><div class="flex justify-between items-center pt-2 border-t text-[11px]"><span class="text-gray-400">${esc(q.submittedByName || '')}</span><div class="flex gap-1.5"><button type="button" onclick="toggleQuoteLike('${q.id}',${liked})" class="px-2 py-1 border rounded-lg font-bold">${likes.length} ♥</button>${canDel ? `<button type="button" onclick="deleteDocById('quotes','${q.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div></div>`;
+    }).join('');
+};
+window.toggleQuoteLike = (id, liked) => updateDoc(doc(db, 'quotes', id), { likes: liked ? arrayRemove(currentUser.id) : arrayUnion(currentUser.id) });
+window.deleteDocById = async (col, id) => { if (await showConfirm('Delete', 'Delete this item?')) deleteDoc(doc(db, col, id)); };
+
+window.renderLeadsDashboard = () => {
+    const s = document.getElementById('lead-res-subteam'); if (s && !s.options.length) s.innerHTML = `<option>All Subteams</option>` + SUBTEAMS.map(x => `<option>${x}</option>`).join('');
+    document.getElementById('lead-submissions-count').textContent = state.taskSubmissions.length;
+    document.getElementById('lead-task-submissions-list').innerHTML = state.taskSubmissions.map(x => `<div class="p-3 bg-gray-50 border rounded-xl text-xs"><div class="font-black">${esc(x.taskTitle)} <span class="text-primary">(${esc(x.subteam)})</span></div><div class="text-gray-600">By ${esc(x.submittedByName)} — ${esc(x.note || '')}</div>${x.url ? `<a href="${esc(x.url)}" target="_blank" class="text-primary font-bold underline">Open Link</a>` : ''}</div>`).join('') || `<p class="text-xs text-gray-400 italic">No submissions yet.</p>`;
+    const q = (document.getElementById('lead-res-search')?.value || '').toLowerCase();
+    document.getElementById('lead-resources-list').innerHTML = state.leadResources.filter(r => !q || (r.title || '').toLowerCase().includes(q)).map(r => `<div class="p-3 bg-gray-50 border rounded-xl flex justify-between items-center"><a href="${esc(safeUrl(r.url))}" target="_blank" class="text-xs font-black text-primary underline">${esc(r.title)}</a><div class="flex gap-2"><button type="button" onclick="copyText('${esc(r.url)}','Link copied!')" class="text-xs text-gray-500"><i class="fa-regular fa-copy"></i></button><span class="text-[10px] font-bold">${esc(r.subteam)}</span></div></div>`).join('');
+    document.getElementById('lead-tasks-list').innerHTML = state.tasks.filter(t => !t.archived && t.status !== 'done').slice(0, 6).map(t => `<div onclick="openTaskModal('${t.id}')" class="p-2.5 bg-gray-50 border rounded-xl flex justify-between cursor-pointer"><span class="text-xs font-bold">${esc(t.title)}</span><span class="text-[10px] font-bold">${esc(t.subteam)}</span></div>`).join('');
+};
+window.sendMeetingEndEmail = (aud) => {
+    if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error');
+    const isM = aud === 'mentors', recips = state.students.filter(s => !s.archived && s.email && (isM ? s.role === 'mentor' : s.role !== 'mentor')).map(s => s.email);
+    dispatchEmail(recips, isM ? emailSettings.meetingEndMentorSubject : emailSettings.meetingEndStudentSubject, isM ? emailSettings.meetingEndMentorBody : emailSettings.meetingEndStudentBody);
+};
+
+function renderLeaderboard() {
+    const sub = document.getElementById('leaderboard-subteam-select'); if (sub && !sub.options.length) sub.innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+    window.handleLeaderboardSubteamChange();
+    const counts = {}; SUBTEAMS.forEach(s => counts[s] = 0); state.meetings.forEach(m => { if (counts[m.subteam] != null) counts[m.subteam]++; });
+    document.getElementById('total-meetings-badge').textContent = `${state.meetings.length} Sessions`;
+    document.getElementById('subteam-meetings-leaderboard').innerHTML = SUBTEAMS.map(s => ({ s, c: counts[s] })).sort((a, b) => b.c - a.c).map((it, i) => `<div class="p-3 bg-gray-50 border rounded-xl flex justify-between"><span class="text-xs font-bold">${i + 1}. ${it.s}</span><span class="text-xs font-black text-primary">${it.c}</span></div>`).join('');
+}
+window.handleLeaderboardSubteamChange = () => {
+    const sub = document.getElementById('leaderboard-subteam-select')?.value || 'all', stu = document.getElementById('student-select');
+    const mem = state.students.filter(s => !s.archived && (sub === 'all' || s.subteam === sub));
+    stu.innerHTML = `<option value="all">All Members</option>` + mem.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    window.renderStudentOverview();
+};
+window.renderStudentOverview = () => {
+    const sub = document.getElementById('leaderboard-subteam-select')?.value || 'all', id = document.getElementById('student-select')?.value || 'all';
+    const logs = state.logs.filter(l => (sub === 'all' || l.subteam === sub) && (id === 'all' || l.studentId === id));
+    const hrs = logs.reduce((s, l) => s + Number(l.hours || 0), 0);
+    document.getElementById('student-summary').innerHTML = `<div class="bg-white rounded-2xl p-4 border"><div class="text-xs font-bold text-gray-400">Hours</div><div class="text-2xl font-black text-primary">${hrs.toFixed(2)}</div></div><div class="bg-white rounded-2xl p-4 border"><div class="text-xs font-bold text-gray-400">Sessions</div><div class="text-2xl font-black text-accent_orange">${logs.length}</div></div><div class="bg-white rounded-2xl p-4 border"><div class="text-xs font-bold text-gray-400">Build Days</div><div class="text-2xl font-black text-accent_cyan">${new Set(logs.map(l => l.date)).size}</div></div>`;
+    document.getElementById('student-logs').innerHTML = logs.map(l => `<div class="bg-white rounded-xl border p-3 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong>: ${esc(l.description)}</span><span class="font-bold text-accent_orange">${Number(l.hours).toFixed(2)}h</span></div>`).join('');
+};
+
+window.switchAdminSection = (sec) => {
+    document.querySelectorAll('.admin-sec-panel').forEach(p => p.classList.toggle('hidden', p.id !== `admin-sec-${sec}`));
+    document.querySelectorAll('.admin-sec-btn').forEach(b => { const on = b.getAttribute('data-admin-sec') === sec; b.className = `admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold ${on ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`; });
+    renderAdmin();
+};
+function renderAdmin() {
+    const members = state.students.filter(s => !s.archived).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    const spots = [...SUBTEAMS, ...Object.keys(state.subteamLeads || {}).filter(k => !SUBTEAMS.includes(k))];
+    document.getElementById('admin-subteam-leads-grid').innerHTML = spots.map(sp => `<div class="p-3 bg-gray-50 border rounded-xl space-y-1.5"><div class="flex justify-between text-xs font-black"><span>${esc(sp)}</span>${!SUBTEAMS.includes(sp) ? `<button type="button" onclick="removeLeadSpot('${esc(sp)}')" class="text-red-500"><i class="fa-solid fa-trash"></i></button>` : ''}</div><select onchange="assignLead('${esc(sp)}',this.value)" class="w-full px-2 py-1.5 border rounded-lg bg-white text-xs"><option value="">-- Unassigned --</option>${members.map(m => `<option value="${m.id}" ${m.id === state.subteamLeads[sp] ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>`).join('');
+    document.getElementById('admin-roster-list').innerHTML = members.map(m => { const a = getAttendanceStats(m.id); return `<div class="p-3 bg-gray-50 border rounded-xl flex flex-wrap justify-between items-center gap-2"><div><div class="text-xs font-black">${esc(m.name)} <span class="text-primary uppercase">(${esc(m.role || 'student')})</span></div><div class="text-[11px] text-gray-500">${esc(m.email)} • Wk ${a.weekPct}% / All ${a.allPct}%</div></div>${m.role === 'parent' ? `<button type="button" onclick="upgradeParentToMentor('${m.id}')" class="px-3 py-1.5 bg-accent_cyan text-white rounded-lg text-xs font-bold">Upgrade to Mentor</button>` : ''}</div>`; }).join('');
+    let tot = 0;
+    document.getElementById('admin-all-attendance-list').innerHTML = members.map(m => { const a = getAttendanceStats(m.id); tot += a.allHit; return `<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(m.name)}</strong>: Wk ${a.weekPct}% / All ${a.allPct}% (${a.allHit})</div>`; }).join('');
+    document.getElementById('admin-attendance-total-badge').textContent = `${tot} check-ins`;
+    document.getElementById('admin-buy-list').innerHTML = state.buyRequests.map(r => `<div class="p-3 bg-gray-50 border rounded-xl flex justify-between"><span class="text-xs font-bold">${esc(r.itemName)} (${esc(r.status || 'Pending')})</span><button type="button" onclick="setBuyStatus('${r.id}','Received')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold">Check Off</button></div>`).join('');
+    document.getElementById('admin-projects-list').innerHTML = state.projects.map(p => `<span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">${esc(p.name)}</span>`).join('');
+    ['admin-email-relay-url','assigned-email-subject','assigned-email-body','stale-email-subject','stale-email-body','deadline-email-subject','deadline-email-body','mtg-end-student-subject','mtg-end-student-body','mtg-end-mentor-subject','mtg-end-mentor-body'].forEach(id => {
+        const key = { 'admin-email-relay-url':'emailRelayUrl','assigned-email-subject':'assignedSubject','assigned-email-body':'assignedBody','stale-email-subject':'staleSubject','stale-email-body':'staleBody','deadline-email-subject':'deadlineSubject','deadline-email-body':'deadlineBody','mtg-end-student-subject':'meetingEndStudentSubject','mtg-end-student-body':'meetingEndStudentBody','mtg-end-mentor-subject':'meetingEndMentorSubject','mtg-end-mentor-body':'meetingEndMentorBody' }[id];
+        const e = document.getElementById(id); if (e) e.value = emailSettings[key] || '';
+    });
+}
+window.assignLead = (sp, uid) => setDoc(doc(db, 'settings', 'subteamLeads'), { [sp]: uid }, { merge: true }).then(() => showToast('Lead updated!'));
+window.removeLeadSpot = (sp) => updateDoc(doc(db, 'settings', 'subteamLeads'), { [sp]: deleteField() });
+window.upgradeParentToMentor = (uid) => updateDoc(doc(db, 'students', uid), { role: 'mentor' }).then(() => showToast('Upgraded to Mentor!'));
+window.adminExportLogsCSV = () => downloadCsv(`slipstream_logs_${todayStr()}.csv`, [['Date', 'Member', 'Subteam', 'Hours', 'Description'], ...state.logs.map(l => [l.date, l.studentName, l.subteam, l.hours, l.description])]);
+window.adminExportMentorLogsCSV = () => downloadCsv(`slipstream_mentor_logs_${todayStr()}.csv`, [['Date', 'Mentor', 'Company', 'Hours'], ...state.mentorLogs.map(l => [l.date, l.mentorName, l.company, l.hours])]);
+window.saveTaskEmailSettings = async () => {
+    emailSettings = { ...emailSettings, emailRelayUrl: document.getElementById('admin-email-relay-url').value.trim(), autoAssignEnabled: document.getElementById('toggle-auto-assign').checked, autoStaleEnabled: document.getElementById('toggle-auto-stale').checked, autoDeadlineEnabled: document.getElementById('toggle-auto-deadline').checked, assignedSubject: document.getElementById('assigned-email-subject').value, assignedBody: document.getElementById('assigned-email-body').value, staleSubject: document.getElementById('stale-email-subject').value, staleBody: document.getElementById('stale-email-body').value, deadlineSubject: document.getElementById('deadline-email-subject').value, deadlineBody: document.getElementById('deadline-email-body').value, meetingEndStudentSubject: document.getElementById('mtg-end-student-subject').value, meetingEndStudentBody: document.getElementById('mtg-end-student-body').value, meetingEndMentorSubject: document.getElementById('mtg-end-mentor-subject').value, meetingEndMentorBody: document.getElementById('mtg-end-mentor-body').value };
+    localStorage.setItem(EMAIL_SETTINGS_KEY, JSON.stringify(emailSettings));
+    await setDoc(doc(db, 'settings', 'emailAutomation'), emailSettings, { merge: true }); showToast('Email settings saved!');
+};
+window.runManualAutoCheck = () => {
+    const stale = state.tasks.filter(t => !t.archived && t.status !== 'done' && (Date.now() - new Date(t.updatedAt || t.createdAt || Date.now()).getTime()) >= 3 * 86400000).length;
+    const soon = state.tasks.filter(t => !t.archived && t.status !== 'done' && t.deadline && (new Date(t.deadline + 'T23:59:59').getTime() - Date.now()) <= 86400000 && (new Date(t.deadline + 'T23:59:59').getTime() - Date.now()) > 0).length;
+    document.getElementById('stale-task-count-badge').textContent = stale;
+    document.getElementById('deadline-task-count-badge').textContent = soon;
+    showMessage('Reminder Check', `Found ${stale} stale task(s) and ${soon} task(s) due within 24 hours.`);
+};
+
+window.openEditProfileModal = () => { document.getElementById('edit-prof-name').value = currentUser.name || ''; document.getElementById('edit-prof-email').value = currentUser.email || ''; document.getElementById('edit-prof-company-wrap').classList.toggle('hidden', currentUser.role !== 'mentor'); document.getElementById('edit-prof-company').value = currentUser.company || ''; document.getElementById('edit-prof-subteam').innerHTML = SUBTEAMS.map(s => `<option ${s === currentUser.subteam ? 'selected' : ''}>${s}</option>`).join(''); openModal('edit-profile-modal'); };
+window.openForgotPasswordModal = () => { document.getElementById('forgot-step1-form').classList.remove('hidden'); document.getElementById('forgot-password-form').classList.add('hidden'); openModal('forgot-password-modal'); };
+window.resetForgotPasswordStep = window.openForgotPasswordModal;
+function populateLogForm() { document.getElementById('log-project').innerHTML = state.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join(''); document.getElementById('log-date').value = document.getElementById('log-date').value || todayStr(); window.populateLogTasks(); }
+window.populateLogTasks = () => { document.getElementById('log-task-link').innerHTML = `<option value="">-- Optional Task --</option>` + state.tasks.filter(t => !t.archived).map(t => `<option value="${t.id}">${esc(t.title)}</option>`).join(''); };
+
+// ---------------- INIT & SUBMIT HANDLERS ----------------
+document.getElementById('signup-subteam').innerHTML = SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+document.getElementById('recap-subteam').innerHTML = `<option value="all">All Subteams</option>` + SUBTEAMS.map(s => `<option>${s}</option>`).join('');
+renderMentorPills();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.app-modal:not(.hidden)').forEach(m => closeModal(m.id)); });
+
+document.getElementById('signin-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await signInWithEmailAndPassword(auth, document.getElementById('signin-email').value.trim(), document.getElementById('signin-password').value); }
+    catch (err) { document.getElementById('auth-error-text').textContent = err.message; document.getElementById('auth-error').classList.remove('hidden'); }
+});
+document.getElementById('signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const role = document.querySelector('input[name="signup-role"]:checked').value, pw = document.getElementById('signup-password').value;
+    if (pw !== document.getElementById('signup-password-confirm').value) { document.getElementById('auth-error-text').textContent = 'Passwords do not match'; document.getElementById('auth-error').classList.remove('hidden'); return; }
+    try {
+        const cred = await createUserWithEmailAndPassword(auth, document.getElementById('signup-email').value.trim(), pw);
+        const subteams = role === 'mentor' ? Array.from(selectedMentorSubteams) : [document.getElementById('signup-subteam').value];
+        await setDoc(doc(db, 'students', cred.user.uid), { id: cred.user.uid, name: document.getElementById('signup-name').value.trim(), email: cred.user.email, role, company: document.getElementById('signup-company').value.trim(), subteam: subteams[0], subteams, archived: false, createdAt: new Date().toISOString() });
+    } catch (err) { document.getElementById('auth-error-text').textContent = err.message; document.getElementById('auth-error').classList.remove('hidden'); }
+});
+document.getElementById('forgot-step1-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await sendPasswordResetEmail(auth, document.getElementById('forgot-identifier').value.trim()); document.getElementById('forgot-pw-info').textContent = 'Password reset link sent to your email!'; document.getElementById('forgot-pw-info').classList.remove('hidden'); }
+    catch (err) { document.getElementById('forgot-pw-error').textContent = err.message; document.getElementById('forgot-pw-error').classList.remove('hidden'); }
+});
+document.getElementById('edit-profile-form').addEventListener('submit', async e => { e.preventDefault(); await updateDoc(doc(db, 'students', currentUser.id), { name: document.getElementById('edit-prof-name').value.trim(), subteam: document.getElementById('edit-prof-subteam').value, company: document.getElementById('edit-prof-company').value.trim() }); closeModal('edit-profile-modal'); showToast('Profile saved!'); });
+document.getElementById('task-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('task-id').value || gid('tsk'), ex = state.tasks.find(t => t.id === id);
+    const assignees = Array.from(document.querySelectorAll('.task-cb:checked')).map(c => c.value);
+    const payload = { ...(ex || {}), id, title: document.getElementById('task-title').value.trim(), projectId: document.getElementById('task-project').value, subteam: document.getElementById('task-subteam').value, status: document.getElementById('task-status').value, deadline: document.getElementById('task-deadline').value, description: document.getElementById('task-desc').value.trim(), assignees, archived: !!ex?.archived, createdAt: ex?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+    await setDoc(doc(db, 'tasks', id), payload, { merge: true });
+    if (assignees.length && emailSettings.autoAssignEnabled) {
+        const emails = assignees.map(u => state.students.find(s => s.id === u)?.email).filter(Boolean);
+        dispatchEmail(emails, emailSettings.assignedSubject.replace('{{taskTitle}}', payload.title), emailSettings.assignedBody.replace('{{taskTitle}}', payload.title).replace('{{subteam}}', payload.subteam));
+    }
+    closeModal('task-modal'); showToast('Task saved!');
+});
+document.getElementById('meeting-form').addEventListener('submit', async e => {
+    e.preventDefault(); if (!isLeadOrAdmin()) return;
+    const id = document.getElementById('meeting-id').value || gid('mtg'), ex = state.meetings.find(m => m.id === id);
+    await setDoc(doc(db, 'meetings', id), { ...(ex || {}), id, title: document.getElementById('meeting-title').value.trim(), date: document.getElementById('meeting-date').value, startTime: document.getElementById('meeting-start').value, endTime: document.getElementById('meeting-end').value, location: document.getElementById('meeting-location').value.trim(), subteam: document.getElementById('meeting-subteam').value, mentorNeeded: document.getElementById('meeting-mentor-needed').checked, attendees: ex?.attendees || [], signedUpMentors: ex?.signedUpMentors || [], updatedAt: new Date().toISOString() }, { merge: true });
+    closeModal('meeting-modal'); showToast('Meeting saved!');
+});
+document.getElementById('announce-form').addEventListener('submit', async e => { e.preventDefault(); if (!isLeadOrAdmin()) return; const id = gid('ann'); await setDoc(doc(db, 'announcements', id), { id, title: document.getElementById('ann-title').value.trim(), body: document.getElementById('ann-body').value.trim(), priority: document.getElementById('ann-urgent').checked ? 'urgent' : 'normal', createdBy: currentUser.id, createdByName: currentUser.name, createdAt: new Date().toISOString(), readBy: [currentUser.id] }); closeModal('announce-modal'); showToast('Announcement posted!'); });
+document.getElementById('signup-event-form').addEventListener('submit', async e => { e.preventDefault(); const id = gid('sue'), slots = Array.from(document.querySelectorAll('.sue-slot-row')).map(r => ({ id: gid('sl'), label: r.querySelector('.sue-label').value.trim(), quantity: Math.max(1, parseInt(r.querySelector('.sue-qty').value || '1', 10)), claims: [] })); await setDoc(doc(db, 'signUpEvents', id), { id, title: document.getElementById('sue-title').value.trim(), date: document.getElementById('sue-date').value, slots, createdById: currentUser.id, createdByName: currentUser.name, archived: false, createdAt: new Date().toISOString() }); closeModal('signup-event-modal'); showToast('Sign-Up published!'); });
+document.getElementById('calendar-event-form').addEventListener('submit', async e => { e.preventDefault(); const id = document.getElementById('cal-event-id').value || gid('cal'); await setDoc(doc(db, 'calendarEvents', id), { id, title: document.getElementById('cal-event-title').value.trim(), date: document.getElementById('cal-event-date').value, category: document.getElementById('cal-event-category').value, updatedAt: new Date().toISOString() }, { merge: true }); closeModal('calendar-event-modal'); });
+document.getElementById('buyreq-form').addEventListener('submit', async e => { e.preventDefault(); const id = gid('buy'); await setDoc(doc(db, 'buyRequests', id), { id, itemName: document.getElementById('buyreq-item').value.trim(), quantity: Number(document.getElementById('buyreq-qty').value), unitCost: Number(document.getElementById('buyreq-cost').value || 0), subteam: document.getElementById('buyreq-subteam').value, vendor: document.getElementById('buyreq-vendor').value.trim(), reason: document.getElementById('buyreq-reason').value.trim(), status: 'Pending', requestedById: currentUser.id, requestedByName: currentUser.name, createdAt: new Date().toISOString() }); e.target.reset(); showToast('Request submitted!'); });
+document.getElementById('reel-form').addEventListener('submit', async e => {
+    e.preventDefault(); const file = document.getElementById('reel-file').files[0]; if (!file) return;
+    if (!(file.type.startsWith('video/') || file.type.startsWith('image/'))) return showToast('Camera video or photo only', 'error');
+    if (file.size > 50 * 1024 * 1024) return showToast('Max 50 MB', 'error');
+    const id = gid('rl'), btn = document.getElementById('reel-submit-btn'), st = document.getElementById('reel-upload-status');
+    btn.disabled = true; st.textContent = 'Uploading to Firebase Storage...'; st.classList.remove('hidden');
+    try {
+        const ref = storageRef(storage, `reels/${id}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
+        await uploadBytes(ref, file); const url = await getDownloadURL(ref);
+        await setDoc(doc(db, 'reels', id), { id, url, mediaType: file.type.startsWith('image/') ? 'image' : 'video', caption: document.getElementById('reel-caption').value.trim(), subteam: document.getElementById('reel-subteam').value, authorId: currentUser.id, authorName: currentUser.name, likes: [], comments: [], createdAt: new Date().toISOString() });
+        closeModal('reel-modal'); showToast('Posted!');
+    } catch (err) { showMessage('Upload Failed', err.message); } finally { btn.disabled = false; st.classList.add('hidden'); }
+});
+document.getElementById('quote-form').addEventListener('submit', async e => { e.preventDefault(); const id = gid('qt'); await setDoc(doc(db, 'quotes', id), { id, text: document.getElementById('quote-text').value.trim(), speaker: document.getElementById('quote-speaker').value.trim(), context: document.getElementById('quote-context').value.trim(), submittedById: currentUser.id, submittedByName: currentUser.name, likes: [], createdAt: new Date().toISOString() }); e.target.reset(); showToast('Quote posted!'); });
+document.getElementById('lead-resource-form').addEventListener('submit', async e => { e.preventDefault(); const url = safeUrl(document.getElementById('lead-res-url').value.trim()); if (!url) return showToast('Invalid URL', 'error'); const id = gid('lr'); await setDoc(doc(db, 'leadResources', id), { id, title: document.getElementById('lead-res-title').value.trim(), url, subteam: document.getElementById('lead-res-subteam').value, kind: document.getElementById('lead-res-kind').value, note: document.getElementById('lead-res-note').value.trim(), createdById: currentUser.id, createdAt: new Date().toISOString() }); e.target.reset(); showToast('Added!'); });
+document.getElementById('log-form').addEventListener('submit', async e => { e.preventDefault(); const id = gid('log'); await setDoc(doc(db, 'logs', id), { id, studentId: currentUser.id, studentName: currentUser.name, subteam: currentUser.subteam || SUBTEAMS[0], projectId: document.getElementById('log-project').value, taskId: document.getElementById('log-task-link').value, date: document.getElementById('log-date').value, hours: Number(document.getElementById('log-hours').value), description: document.getElementById('log-task').value.trim(), blockers: document.getElementById('log-blockers').value.trim(), createdAt: new Date().toISOString() }); e.target.reset(); switchTab('dashboard'); showToast('Hours logged!'); });
+document.getElementById('admin-add-project-form').addEventListener('submit', async e => { e.preventDefault(); const id = gid('proj'); await setDoc(doc(db, 'projects', id), { id, name: document.getElementById('admin-new-project-name').value.trim() }); e.target.reset(); showToast('Project added!'); });
+document.getElementById('admin-add-lead-spot-form').addEventListener('submit', async e => { e.preventDefault(); const n = document.getElementById('admin-new-lead-spot').value.trim(); if (!n) return; await setDoc(doc(db, 'settings', 'subteamLeads'), { [n]: '' }, { merge: true }); e.target.reset(); showToast(`Added "${n}"`); });
+</script>
+</body>
+</html>
