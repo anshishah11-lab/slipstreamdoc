@@ -39,7 +39,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
 .task-card { cursor: grab; }
 .task-card:active { cursor: grabbing; }
 .checkered-strip { height: 6px; background-image: repeating-conic-gradient(rgba(255,255,255,0.92) 0% 25%, rgba(7,21,48,0.95) 0% 50%); background-size: 12px 12px; }
-.checkered-strip-subtle { height: 5px; background-image: repeating-conic-gradient(rgba(15,43,91,0.14) 0% 25%, transparent 0% 50%); background-size: 10px 10px; }
 .racing-accent-bar { background: linear-gradient(90deg, #071530 0%, #1d4486 45%, #06b6d4 75%, #f97316 100%); }
 .slipstream-hero-bg { background: repeating-linear-gradient(-28deg, rgba(34,211,238,0.05) 0px, rgba(34,211,238,0.05) 2px, transparent 2px, transparent 22px), linear-gradient(135deg, #071530 0%, #0f2b5b 58%, #1d4486 100%); }
 .slipstream-nav-bg { background: repeating-linear-gradient(-25deg, rgba(34,211,238,0.04) 0px, rgba(34,211,238,0.04) 2px, transparent 2px, transparent 20px), linear-gradient(90deg, #071530 0%, #0f2b5b 62%, #13356e 100%); }
@@ -85,7 +84,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
                 <input type="email" id="signin-email" required placeholder="Email Address" autocomplete="email" class="w-full px-3.5 py-2.5 border rounded-xl text-sm">
                 <div class="relative">
                     <input type="password" id="signin-password" required placeholder="Password" autocomplete="current-password" class="w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm">
-                    <button type="button" onclick="togglePasswordVisibility('signin-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary p-1"><i class="fa-regular fa-eye text-sm"></i></button>
+                    <button type="button" onclick="togglePasswordVisibility('signin-password')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary p-1"><i class="fa-regular fa-eye text-sm"></i></button>
                 </div>
                 <div class="flex justify-end"><button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-bold text-primary hover:underline">Forgot password?</button></div>
                 <button type="submit" class="w-full py-3 bg-primary hover:bg-primary_light text-white font-bold rounded-xl text-sm">Sign In to Workspace</button>
@@ -183,7 +182,13 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
                 <div class="bg-white rounded-2xl border p-5 space-y-2.5"><h2 class="text-base font-black">My Tasks</h2><div id="dash-my-tasks" class="space-y-2"></div></div>
             </div>
             <div class="bg-white rounded-2xl border p-5 space-y-2.5"><h2 class="text-base font-black">Upcoming Meetings</h2><div id="dash-upcoming-meetings" class="space-y-2"></div></div>
-            <div class="bg-white rounded-2xl border p-5 space-y-2.5"><div class="flex justify-between"><h2 class="text-base font-black">My Attendance</h2><span id="dash-my-attendance-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Wk 0.0% • All 0.0%</span></div><div id="dash-my-attendance-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div></div>
+            <div class="bg-white rounded-2xl border p-5 space-y-2.5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div><h2 class="text-base font-black">My Attendance</h2><p class="text-[11px] text-gray-500">Weekly 100% = 1+ meeting/wk • All-time 100% = 1.5+ meetings/wk avg.</p></div>
+                    <span id="dash-my-attendance-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Wk 0.0% • All 0.0%</span>
+                </div>
+                <div id="dash-my-attendance-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+            </div>
         </section>
 
         <section id="view-kanban" class="tab-content space-y-5">
@@ -207,7 +212,14 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         </section>
 
         <section id="view-meetings" class="tab-content space-y-5">
-            <div class="flex flex-wrap justify-between items-center gap-2"><h1 class="text-2xl font-black">Meetings &amp; Mentor Sign-Up</h1><div class="flex gap-2"><select id="meetings-tab-subteam-filter" onchange="renderMeetingsTab()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"><option value="all">All Subteams</option></select><label class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 border rounded-xl text-xs font-bold"><input type="checkbox" id="meetings-tab-mentor-only" onchange="renderMeetingsTab()">Mentor Needed</label><button type="button" id="meetings-create-btn" onclick="openMeetingModal()" class="hidden px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">+ Create Meeting</button></div></div>
+            <div class="flex flex-wrap justify-between items-center gap-2">
+                <div><h1 class="text-2xl font-black">Meetings &amp; Mentor Sign-Up</h1><p class="text-xs text-gray-500">End a scheduled meeting with its actual duration to email attendees only.</p></div>
+                <div class="flex gap-2">
+                    <select id="meetings-tab-subteam-filter" onchange="renderMeetingsTab()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"><option value="all">All Subteams</option></select>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 border rounded-xl text-xs font-bold"><input type="checkbox" id="meetings-tab-mentor-only" onchange="renderMeetingsTab()">Mentor Needed</label>
+                    <button type="button" id="meetings-create-btn" onclick="openMeetingModal()" class="hidden px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">+ Create Meeting</button>
+                </div>
+            </div>
             <div id="meetings-tab-upcoming-list" class="space-y-2.5"></div>
             <div id="meetings-tab-past-list" class="space-y-2.5"></div>
         </section>
@@ -250,7 +262,10 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
 
         <section id="view-leads" class="tab-content space-y-5">
             <div class="flex justify-between items-center"><h1 class="text-2xl font-black">Leads Hub</h1><button type="button" onclick="openTaskModal()" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">+ Assign Task</button></div>
-            <div class="bg-white rounded-2xl border p-5 flex flex-wrap justify-between gap-2"><div><h2 class="text-base font-black">Meeting-End Emails</h2><p class="text-xs text-gray-500">Remind students to log hours and send mentor recap.</p></div><div class="flex gap-2"><button type="button" onclick="sendMeetingEndEmail('students')" class="px-3.5 py-2 bg-accent_orange text-white rounded-xl text-xs font-bold">Student Log Reminder</button><button type="button" onclick="sendMeetingEndEmail('mentors')" class="px-3.5 py-2 bg-accent_cyan text-white rounded-xl text-xs font-bold">Mentor End Email</button></div></div>
+            <div class="bg-white rounded-2xl border p-5 flex flex-wrap justify-between items-center gap-2">
+                <div><h2 class="text-base font-black">Scheduled Meeting-End Emails</h2><p class="text-xs text-gray-500">End a scheduled meeting from the Meetings tab to email only its attendees + actual duration + site link.</p></div>
+                <button type="button" onclick="switchTab('meetings')" class="px-3.5 py-2 bg-primary text-white rounded-xl text-xs font-bold">Go to Scheduled Meetings</button>
+            </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <form id="lead-resource-form" class="bg-white rounded-2xl border p-5 space-y-3 h-fit"><input id="lead-res-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="url" id="lead-res-url" required placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><select id="lead-res-subteam" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="lead-res-kind" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="Resource">Shared Doc</option><option value="Submission">Submission</option><option value="Form">Form</option></select></div><textarea id="lead-res-note" rows="2" placeholder="Note" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-xs">Add Resource</button></form>
                 <div class="lg:col-span-2 space-y-4">
@@ -262,7 +277,26 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         </section>
 
         <section id="view-log" class="tab-content max-w-xl mx-auto">
-            <form id="log-form" class="bg-white rounded-2xl border overflow-hidden"><div class="racing-accent-bar h-1.5"></div><div class="p-6 space-y-3"><h1 class="text-2xl font-black">Log Build Hours</h1><div class="grid grid-cols-2 gap-2"><select id="log-project" onchange="populateLogTasks()" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="log-task-link" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div><div class="grid grid-cols-2 gap-2"><input type="date" id="log-date" required class="px-3 py-2 border rounded-xl text-sm"><input type="number" id="log-hours" step="0.25" min="0.25" max="24" required placeholder="Hours" class="px-3 py-2 border rounded-xl text-sm"></div><textarea id="log-task" rows="3" required placeholder="Accomplishments..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><input id="log-blockers" placeholder="Blockers" class="w-full px-3 py-2 border rounded-xl text-sm"><button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-xl text-sm">Submit Hours Log</button></div></form>
+            <form id="log-form" class="bg-white rounded-2xl border overflow-hidden">
+                <div class="racing-accent-bar h-1.5"></div>
+                <div class="p-6 space-y-3">
+                    <h1 class="text-2xl font-black">Log Build Hours</h1>
+                    <div class="grid grid-cols-2 gap-2"><select id="log-project" onchange="populateLogTasks()" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="log-task-link" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="date" id="log-date" required class="px-3 py-2 border rounded-xl text-sm">
+                        <input type="number" id="log-hours" step="0.25" min="0.25" max="24" required placeholder="Hours (e.g. 0.5, 1.5, 2)" class="px-3 py-2 border rounded-xl text-sm">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <button type="button" onclick="setLogHoursPreset(0.5)" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">30 min (0.5h)</button>
+                        <button type="button" onclick="setLogHoursPreset(1)" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">1 hr</button>
+                        <button type="button" onclick="setLogHoursPreset(1.5)" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">1.5 hrs</button>
+                        <button type="button" onclick="setLogHoursPreset(2)" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold">2 hrs</button>
+                    </div>
+                    <textarea id="log-task" rows="3" required placeholder="Accomplishments..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                    <input id="log-blockers" placeholder="Blockers" class="w-full px-3 py-2 border rounded-xl text-sm">
+                    <button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-xl text-sm">Submit Hours Log</button>
+                </div>
+            </form>
         </section>
 
         <section id="view-student" class="tab-content space-y-5">
@@ -282,9 +316,18 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
                 <button type="button" data-admin-sec="exports" onclick="switchAdminSection('exports')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600">Exports &amp; Projects</button>
                 <button type="button" data-admin-sec="email" onclick="switchAdminSection('email')" class="admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold text-gray-600">Email Automation</button>
             </div>
-            <div id="admin-sec-leads" class="admin-sec-panel bg-white rounded-2xl border p-5 space-y-4"><form id="admin-add-lead-spot-form" class="flex gap-2 max-w-md"><input id="admin-new-lead-spot" required placeholder="Add custom lead spot..." class="flex-1 px-3 py-2 border rounded-xl text-xs"><button type="submit" class="px-4 py-2 bg-accent_cyan text-white font-bold rounded-xl text-xs">+ Add</button></form><div id="admin-subteam-leads-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div></div>
-            <div id="admin-sec-roster" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-2.5"><div id="admin-roster-list" class="space-y-2"></div></div>
-            <div id="admin-sec-attendance" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-2.5"><div class="flex justify-between"><h2 class="text-base font-black">Attendance</h2><span id="admin-attendance-total-badge" class="text-xs font-bold text-emerald-700">0</span></div><div id="admin-all-attendance-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div></div>
+            <div id="admin-sec-leads" class="admin-sec-panel bg-white rounded-2xl border p-5 space-y-4">
+                <form id="admin-add-lead-spot-form" class="flex gap-2 max-w-md"><input id="admin-new-lead-spot" required placeholder="Add custom lead spot..." class="flex-1 px-3 py-2 border rounded-xl text-xs"><button type="submit" class="px-4 py-2 bg-accent_cyan text-white font-bold rounded-xl text-xs">+ Add Lead Spot</button></form>
+                <div id="admin-subteam-leads-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+            <div id="admin-sec-roster" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-2.5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h2 class="text-base font-black">Team Roster (Leads, Attendance &amp; Archiving)</h2>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 cursor-pointer"><input type="checkbox" id="admin-show-archived-roster" onchange="renderAdmin()">Show Archived (Logs Kept)</label>
+                </div>
+                <div id="admin-roster-list" class="space-y-2"></div>
+            </div>
+            <div id="admin-sec-attendance" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-2.5"><div class="flex justify-between"><h2 class="text-base font-black">Attendance (Wk >=1/wk, All >=1.5/wk avg)</h2><span id="admin-attendance-total-badge" class="text-xs font-bold text-emerald-700">0</span></div><div id="admin-all-attendance-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div></div>
             <div id="admin-sec-buy" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-2"><div id="admin-buy-list" class="space-y-2"></div></div>
             <div id="admin-sec-exports" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-4"><div class="flex flex-wrap gap-2"><button type="button" onclick="adminExportLogsCSV()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">Student CSV</button><button type="button" onclick="adminExportMentorLogsCSV()" class="px-4 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold">Mentor CSV</button><button type="button" onclick="adminExportReelsCSV()" class="px-4 py-2 bg-purple-600 text-white rounded-xl text-xs font-bold">Reels CSV</button><button type="button" onclick="exportTasksCsv('all')" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">All Tasks CSV</button><button type="button" onclick="exportBuyRequestsCsv('download')" class="px-4 py-2 bg-accent_orange text-white rounded-xl text-xs font-bold">Buy CSV</button></div><form id="admin-add-project-form" class="flex gap-2 max-w-md"><input id="admin-new-project-name" required placeholder="New project..." class="flex-1 px-3 py-2 border rounded-xl text-xs"><button type="submit" class="px-4 py-2 bg-primary text-white font-bold rounded-xl text-xs">Add</button></form><div id="admin-projects-list" class="flex flex-wrap gap-2"></div></div>
             <div id="admin-sec-email" class="admin-sec-panel hidden bg-white rounded-2xl border p-5 space-y-3"><div class="flex justify-between"><h2 class="text-base font-black">Email Automation</h2><div class="flex gap-2"><button type="button" onclick="runManualAutoCheck()" class="px-3 py-1.5 bg-gray-100 rounded-xl text-xs font-bold">Check</button><button type="button" onclick="saveTaskEmailSettings()" class="px-3.5 py-1.5 bg-primary text-white rounded-xl text-xs font-bold">Save</button></div></div><input type="url" id="admin-email-relay-url" placeholder="Google Apps Script Web App URL" class="w-full px-3 py-2 border rounded-xl text-xs font-mono"><div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs"><div class="p-3 bg-blue-50 border rounded-xl space-y-1.5"><div class="flex justify-between font-bold"><span>Task Assigned</span><input type="checkbox" id="toggle-auto-assign" checked></div><input id="assigned-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="assigned-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div><div class="p-3 bg-amber-50 border rounded-xl space-y-1.5"><div class="flex justify-between font-bold"><span>Stale <span id="stale-task-count-badge">0</span></span><input type="checkbox" id="toggle-auto-stale" checked></div><input id="stale-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="stale-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div><div class="p-3 bg-red-50 border rounded-xl space-y-1.5"><div class="flex justify-between font-bold"><span>24h Deadline <span id="deadline-task-count-badge">0</span></span><input type="checkbox" id="toggle-auto-deadline" checked></div><input id="deadline-email-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="deadline-email-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div><div class="p-3 bg-orange-50 border rounded-xl space-y-1.5"><div class="font-bold">Meeting End — Students</div><input id="mtg-end-student-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="mtg-end-student-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div><div class="p-3 bg-cyan-50 border rounded-xl space-y-1.5 lg:col-span-2"><div class="font-bold">Meeting End — Mentors</div><input id="mtg-end-mentor-subject" class="w-full px-2 py-1 bg-white border rounded"><textarea id="mtg-end-mentor-body" rows="2" class="w-full px-2 py-1 bg-white border rounded"></textarea></div></div></div>
@@ -293,10 +336,77 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
 </div>
 
 <!-- MODALS -->
-<div id="admin-login-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4"><div class="flex justify-between"><h3 class="text-lg font-black">Admin Unlock</h3><button type="button" onclick="closeModal('admin-login-modal')"><i class="fa-solid fa-xmark"></i></button></div><p class="text-xs text-gray-500">Enter your admin passcode (verified against Firestore <code>settings/adminAuth</code>).</p><div id="admin-unlock-error" class="hidden text-xs font-bold text-red-700 bg-red-50 p-2.5 rounded-xl"></div><form id="admin-login-form" class="space-y-3"><div class="relative"><input type="password" id="admin-passcode-input" required autocomplete="off" placeholder="Passcode" class="w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm"><button type="button" onclick="togglePasswordVisibility('admin-passcode-input', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 p-1"><i class="fa-regular fa-eye text-sm"></i></button></div><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('admin-login-modal')" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button><button type="submit" id="admin-unlock-submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">Unlock</button></div></form></div></div>
+<div id="admin-login-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4"><div class="flex justify-between"><h3 class="text-lg font-black">Admin Unlock</h3><button type="button" onclick="closeModal('admin-login-modal')"><i class="fa-solid fa-xmark"></i></button></div><p class="text-xs text-gray-500">Enter your admin passcode (verified against Firestore <code>settings/adminAuth</code>).</p><div id="admin-unlock-error" class="hidden text-xs font-bold text-red-700 bg-red-50 p-2.5 rounded-xl"></div><form id="admin-login-form" class="space-y-3"><div class="relative"><input type="password" id="admin-passcode-input" required autocomplete="off" placeholder="Passcode" class="w-full pl-3.5 pr-10 py-2.5 border rounded-xl text-sm"><button type="button" onclick="togglePasswordVisibility('admin-passcode-input')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 p-1"><i class="fa-regular fa-eye text-sm"></i></button></div><div class="flex justify-end gap-2"><button type="button" onclick="closeModal('admin-login-modal')" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button><button type="submit" id="admin-unlock-submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">Unlock</button></div></form></div></div>
+
+<div id="end-meeting-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
+        <div class="flex justify-between"><h3 class="text-lg font-black">End Scheduled Meeting</h3><button type="button" onclick="closeModal('end-meeting-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+        <form id="end-meeting-form" class="space-y-3">
+            <input type="hidden" id="end-meeting-id">
+            <p id="end-meeting-summary" class="text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border"></p>
+            <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">Actual Meeting Duration</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="end-meeting-duration-preset" onchange="syncMeetingDurationPreset()" class="px-3 py-2 border rounded-xl text-sm bg-white">
+                        <option value="0.5">30 min (0.5 hr)</option>
+                        <option value="1">1 hour (1.0 hr)</option>
+                        <option value="1.5">1.5 hours</option>
+                        <option value="2" selected>2 hours</option>
+                        <option value="2.5">2.5 hours</option>
+                        <option value="3">3 hours</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <input type="number" id="end-meeting-duration-hours" step="0.25" min="0.25" max="24" value="2" required class="px-3 py-2 border rounded-xl text-sm">
+                </div>
+            </div>
+            <textarea id="end-meeting-notes" rows="2" placeholder="Quick recap note for attendees (optional)" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('end-meeting-modal')" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-accent_orange text-white rounded-xl text-xs font-bold">End &amp; Email Attendees</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="forgot-password-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Reset Password</h3><button type="button" onclick="closeModal('forgot-password-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="forgot-pw-info" class="hidden text-xs font-bold text-primary bg-blue-50 p-2 rounded-lg"></div><form id="forgot-step1-form" class="space-y-3"><input type="email" id="forgot-identifier" required placeholder="Email" class="w-full px-3 py-2 border rounded-xl text-sm"><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Send Reset Link</button></form></div></div>
 <div id="edit-profile-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Edit Profile</h3><button type="button" onclick="closeModal('edit-profile-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="edit-profile-form" class="space-y-3"><input id="edit-prof-name" required class="w-full px-3 py-2 border rounded-xl text-sm"><input id="edit-prof-email" readonly class="w-full px-3 py-2 border rounded-xl text-sm bg-gray-100"><div id="edit-prof-company-wrap" class="hidden"><input id="edit-prof-company" placeholder="Company" class="w-full px-3 py-2 border rounded-xl text-sm"></div><select id="edit-prof-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Save</button></form></div></div>
-<div id="task-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 max-h-[90vh] overflow-y-auto"><div class="flex justify-between"><h3 id="task-modal-title" class="text-lg font-black">Task</h3><button type="button" onclick="closeModal('task-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="task-form" class="space-y-3"><input type="hidden" id="task-id"><input id="task-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><select id="task-project" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="task-subteam" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div><div class="grid grid-cols-2 gap-2"><select id="task-status" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option></select><input type="date" id="task-deadline" class="px-3 py-2 border rounded-xl text-sm"></div><textarea id="task-desc" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><div id="task-assignees-box" class="flex flex-wrap gap-1.5 p-2 bg-gray-50 border rounded-xl"></div><div class="flex justify-between"><div id="task-edit-actions" class="hidden flex gap-2"><button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button><button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button></div><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button></div></form><div id="task-submission-wrap" class="hidden pt-3 border-t space-y-2"><input type="url" id="task-sub-url" placeholder="https://..." class="w-full px-3 py-2 border rounded-xl text-xs"><textarea id="task-sub-note" rows="2" placeholder="Submission note..." class="w-full px-3 py-2 border rounded-xl text-xs"></textarea><button type="button" onclick="submitTaskDeliverable()" class="px-3 py-2 bg-accent_cyan text-white rounded-xl text-xs font-bold">Submit to Lead</button></div></div></div>
+
+<div id="task-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between"><h3 id="task-modal-title" class="text-lg font-black">Task</h3><button type="button" onclick="closeModal('task-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+        <form id="task-form" class="space-y-3">
+            <input type="hidden" id="task-id"><input id="task-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm">
+            <div class="grid grid-cols-2 gap-2"><select id="task-project" class="px-3 py-2 border rounded-xl text-sm bg-white"></select><select id="task-subteam" class="px-3 py-2 border rounded-xl text-sm bg-white"></select></div>
+            <div class="grid grid-cols-2 gap-2"><select id="task-status" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option></select><input type="date" id="task-deadline" class="px-3 py-2 border rounded-xl text-sm"></div>
+            <textarea id="task-desc" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+            <div id="task-assignees-box" class="flex flex-wrap gap-1.5 p-2 bg-gray-50 border rounded-xl"></div>
+            <div class="flex justify-between"><div id="task-edit-actions" class="hidden flex gap-2"><button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button><button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button></div><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button></div>
+        </form>
+        <!-- Upgraded Student Deliverable Submission UI -->
+        <div id="task-submission-wrap" class="hidden pt-4 border-t space-y-2.5 bg-cyan-50/50 p-3.5 rounded-xl border border-cyan-200">
+            <div class="flex items-center justify-between">
+                <h4 class="text-xs font-black uppercase text-primary"><i class="fa-solid fa-paper-plane mr-1 text-accent_cyan"></i>Student Deliverable Submission</h4>
+                <span id="task-sub-status-badge" class="px-2 py-0.5 rounded-full bg-white border text-[10px] font-bold text-gray-600">Not submitted</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="task-sub-type" class="px-2.5 py-2 border rounded-xl text-xs bg-white font-semibold">
+                    <option value="CAD Assembly / Link">CAD Assembly / Link</option>
+                    <option value="Code PR / Commit">Code PR / Commit</option>
+                    <option value="Wiring / Test Photo">Wiring / Test Photo</option>
+                    <option value="Doc / Scouting Sheet">Doc / Scouting Sheet</option>
+                </select>
+                <input type="url" id="task-sub-url" placeholder="https://..." class="px-2.5 py-2 border rounded-xl text-xs bg-white">
+            </div>
+            <textarea id="task-sub-note" rows="2" placeholder="What changed, tests passed, or questions for your lead..." class="w-full px-3 py-2 border rounded-xl text-xs bg-white"></textarea>
+            <label class="flex items-center gap-2 text-[11px] font-semibold text-gray-700 cursor-pointer">
+                <input type="checkbox" id="task-sub-ready" class="rounded text-primary">
+                <span>Ready for lead review (move task to Needs Review)</span>
+            </label>
+            <button type="button" onclick="submitTaskDeliverable()" class="w-full py-2 bg-accent_cyan hover:bg-cyan-600 text-white rounded-xl text-xs font-extrabold">Submit Deliverable to Leads Hub</button>
+        </div>
+    </div>
+</div>
+
 <div id="archive-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Archived</h3><button type="button" onclick="closeModal('archive-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="archived-tasks-list" class="space-y-2"></div></div></div>
 <div id="meeting-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Meeting</h3><button type="button" onclick="closeModal('meeting-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="meeting-form" class="space-y-3"><input type="hidden" id="meeting-id"><input id="meeting-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="meeting-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><input type="time" id="meeting-start" required class="px-3 py-2 border rounded-xl text-sm"><input type="time" id="meeting-end" required class="px-3 py-2 border rounded-xl text-sm"></div><input id="meeting-location" required placeholder="Location" class="w-full px-3 py-2 border rounded-xl text-sm"><select id="meeting-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><label class="flex items-center gap-2 text-xs font-bold"><input type="checkbox" id="meeting-mentor-needed">Request Mentor</label><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Save</button></form></div></div>
 <div id="attendance-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 id="att-modal-title" class="text-lg font-black">Attendance</h3><button type="button" onclick="closeModal('attendance-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="att-modal-list" class="space-y-2 max-h-80 overflow-y-auto"></div><button type="button" onclick="closeModal('attendance-modal')" class="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold">Done</button></div></div>
@@ -331,9 +441,22 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 isAnalyticsSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 
+const SITE_URL = 'https://anshishah11-lab.github.io/slipstreamdoc/';
 const SUBTEAMS = ['Mechanical','CAD','Programming','Electrical','Strategy','Business','Outreach','Media/PR','Documentation'];
 const EMAIL_SETTINGS_KEY = 'slipstream_11727_email_settings';
-const DEFAULT_EMAIL_SETTINGS = { emailRelayUrl:'', autoAssignEnabled:true, autoStaleEnabled:true, autoDeadlineEnabled:true, assignedSubject:'FRC 11727 — Task Assigned: {{taskTitle}}', assignedBody:'You were assigned "{{taskTitle}}" ({{subteam}}).', staleSubject:'FRC 11727 — Stale Task: {{taskTitle}}', staleBody:'Task "{{taskTitle}}" needs an update.', deadlineSubject:'FRC 11727 — 24h Deadline: {{taskTitle}}', deadlineBody:'"{{taskTitle}}" is due within 24 hours.', meetingEndStudentSubject:'FRC 11727 — Log Your Build Hours!', meetingEndStudentBody:'Please log your build hours for today\'s meeting.', meetingEndMentorSubject:'FRC 11727 — Thank You for Mentoring!', meetingEndMentorBody:'Thank you for helping at today\'s meeting!' };
+const DEFAULT_EMAIL_SETTINGS = {
+    emailRelayUrl:'', autoAssignEnabled:true, autoStaleEnabled:true, autoDeadlineEnabled:true,
+    assignedSubject:'FRC 11727 — Task Assigned: {{taskTitle}}',
+    assignedBody:`You were assigned "{{taskTitle}}" ({{subteam}}).\nTracker: ${SITE_URL}`,
+    staleSubject:'FRC 11727 — Stale Task: {{taskTitle}}',
+    staleBody:`Task "{{taskTitle}}" needs an update.\nTracker: ${SITE_URL}`,
+    deadlineSubject:'FRC 11727 — 24h Deadline: {{taskTitle}}',
+    deadlineBody:`"{{taskTitle}}" is due within 24 hours.\nTracker: ${SITE_URL}`,
+    meetingEndStudentSubject:'FRC 11727 — {{meetingTitle}} Ended ({{durationLabel}}) — Log Hours',
+    meetingEndStudentBody:`{{meetingTitle}} lasted {{durationLabel}}.\n{{notes}}\nPlease log your build hours here: ${SITE_URL}`,
+    meetingEndMentorSubject:'FRC 11727 — Thank You for Mentoring {{meetingTitle}} ({{durationLabel}})',
+    meetingEndMentorBody:`Thank you for supporting {{meetingTitle}} ({{durationLabel}}).\n{{notes}}\nTracker: ${SITE_URL}`
+};
 let emailSettings = (() => { try { return { ...DEFAULT_EMAIL_SETTINGS, ...JSON.parse(localStorage.getItem(EMAIL_SETTINGS_KEY) || '{}') }; } catch { return { ...DEFAULT_EMAIL_SETTINGS }; } })();
 
 let state = { students:[], projects:[{ id:'proj_robot', name:'2026 Competition Robot' }], tasks:[], taskSubmissions:[], logs:[], mentorLogs:[], meetings:[], calendarEvents:[], attendance:[], buyRequests:[], subteamLeads:{}, signUpEvents:[], announcements:[], reels:[], leadResources:[], quotes:[] };
@@ -345,7 +468,18 @@ const daysAgoStr = (n) => new Date(Date.now() - n * 86400000).toISOString().slic
 const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const safeUrl = (u) => /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : '';
 const isLeadOrAdmin = () => isAdmin || (Boolean(currentUser?.id) && Object.values(state.subteamLeads || {}).includes(currentUser.id));
+const formatDuration = (hrs) => { const n = Math.max(0.25, Number(hrs || 0)); const mins = Math.round(n * 60); return mins < 60 ? `${mins} min (${n.toFixed(2)} hr)` : `${n.toFixed(2)} hrs`; };
 async function sha256Hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join(''); }
+
+function getLeadsByUserId() {
+    const map = {};
+    Object.entries(state.subteamLeads || {}).forEach(([spot, uid]) => {
+        if (!uid) return;
+        map[uid] = map[uid] || [];
+        map[uid].push(spot);
+    });
+    return map;
+}
 
 window.openModal = (id) => { const m = document.getElementById(id); m?.classList.remove('hidden'); m?.classList.add('flex'); };
 window.closeModal = (id) => { const m = document.getElementById(id); m?.classList.add('hidden'); m?.classList.remove('flex'); };
@@ -354,8 +488,37 @@ function showMessage(title, body, isHtml=false) { document.getElementById('messa
 function showConfirm(title, body) { return new Promise(res => { document.getElementById('confirm-modal-title').textContent = title; document.getElementById('confirm-modal-body').textContent = body; openModal('confirm-modal'); const ok = document.getElementById('confirm-modal-ok'), no = document.getElementById('confirm-modal-cancel'); const done = v => { closeModal('confirm-modal'); ok.onclick = no.onclick = null; res(v); }; ok.onclick = () => done(true); no.onclick = () => done(false); }); }
 function copyText(text, msg='Copied!') { const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(msg); }
 function downloadCsv(filename, rows) { const csv = rows.map(r => r.map(v => `"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download = filename; a.click(); }
-function getAttendanceStats(uid) { const wkCut = daysAgoStr(7), has = m => (m.attendees||[]).includes(uid) || state.attendance.some(a => a.meetingId===m.id && a.studentId===uid); const allHit = state.meetings.filter(has).length, wkHit = state.meetings.filter(m => m.date>=wkCut && has(m)).length; return { weekPct: state.meetings.filter(m=>m.date>=wkCut).length ? ((wkHit/state.meetings.filter(m=>m.date>=wkCut).length)*100).toFixed(1) : '0.0', allPct: state.meetings.length ? ((allHit/state.meetings.length)*100).toFixed(1) : '0.0', allHit }; }
-async function dispatchEmail(emails, subject, body) { const list = (emails||[]).filter(Boolean); if (!list.length) return; const r = (emailSettings.emailRelayUrl||'').trim(); if (r) { await fetch(r,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({to:list,subject,body})}); showToast('Email dispatched!'); } else showMessage('Email Ready', `<a href="mailto:${encodeURIComponent(list.join(','))}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}" class="underline font-bold text-primary">Open email app</a>`, true); }
+
+function getAttendanceStats(uid) {
+    const wkCut = daysAgoStr(7);
+    const has = m => (m.attendees||[]).includes(uid) || state.attendance.some(a => a.meetingId===m.id && a.studentId===uid);
+    const wkMeetings = state.meetings.filter(m => m.date >= wkCut);
+    const wkHit = wkMeetings.filter(has).length;
+    const allHit = state.meetings.filter(has).length;
+
+    // Weekly 100% target: >= 1 meeting in the last 7 days
+    const weekPct = Math.min(100, (wkHit / 1) * 100).toFixed(1);
+
+    // All-time 100% target: average >= 1.5 meetings/week
+    const dated = state.meetings.map(m => m.date).filter(Boolean).sort();
+    const stu = state.students.find(s => s.id === uid);
+    const startMs = dated.length ? new Date(dated[0] + 'T00:00:00').getTime() : (stu?.createdAt ? new Date(stu.createdAt).getTime() : Date.now() - 7 * 86400000);
+    const weeksElapsed = Math.max(1, (Date.now() - startMs) / (7 * 86400000));
+    const expectedAllTime = weeksElapsed * 1.5;
+    const allPct = Math.min(100, (allHit / expectedAllTime) * 100).toFixed(1);
+
+    return { weekPct, allPct, allHit, wkHit };
+}
+
+async function dispatchEmail(emails, subject, body) {
+    const activeEmails = new Set(state.students.filter(s => !s.archived && s.email).map(s => s.email.toLowerCase()));
+    const list = (emails||[]).filter(e => e && activeEmails.has(String(e).toLowerCase()));
+    if (!list.length) return;
+    const bodyWithLink = body.includes(SITE_URL) ? body : `${body}\n\n${SITE_URL}`;
+    const r = (emailSettings.emailRelayUrl||'').trim();
+    if (r) { await fetch(r,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({to:list,subject,body:bodyWithLink,siteUrl:SITE_URL})}); showToast('Email dispatched!'); }
+    else showMessage('Email Ready', `<a href="mailto:${encodeURIComponent(list.join(','))}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyWithLink)}" class="underline font-bold text-primary">Open email app</a>`, true);
+}
 
 function clearListeners() { unsubs.forEach(f=>{try{f();}catch{}}); unsubs=[]; }
 function startFirestoreListeners() {
@@ -369,11 +532,19 @@ function startFirestoreListeners() {
 window.forceSaveAndSync = async (notify) => { await Promise.allSettled(['students','projects','tasks','taskSubmissions','logs','meetings','buyRequests','signUpEvents','announcements','reels','leadResources','quotes'].map(async n => { const s = await getDocs(collection(db,n)); state[n]=s.docs.map(d=>({id:d.id,...d.data()})); })); renderAll(); if (notify) showToast('Synced!'); };
 
 onAuthStateChanged(auth, async fbUser => {
-    if (!fbUser) { clearListeners(); currentUser=null; isAdmin=false; document.getElementById('app-content').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); document.getElementById('auth-sync-dot').className='w-2 h-2 rounded-full bg-emerald-400'; document.getElementById('auth-sync-label').textContent='Ready'; return; }
-    const token = await fbUser.getIdTokenResult();
+    if (!fbUser) { clearListeners(); currentUser=null; isAdmin=false; document.getElementById('app-content').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden'); return; }
     const snap = await getDoc(doc(db,'students',fbUser.uid));
-    currentUser = snap.exists() ? { id:fbUser.uid, ...snap.data() } : { id:fbUser.uid, name:fbUser.email, email:fbUser.email, role:'student', subteam:SUBTEAMS[0], subteams:[SUBTEAMS[0]] };
-    if (token.claims.admin === true) isAdmin = true;
+    const profile = snap.exists() ? { id:fbUser.uid, ...snap.data() } : { id:fbUser.uid, name:fbUser.email, email:fbUser.email, role:'student', subteam:SUBTEAMS[0], subteams:[SUBTEAMS[0]], archived:false };
+    if (profile.archived) {
+        await signOut(auth);
+        const el = document.getElementById('auth-error');
+        el.textContent = 'This account has been archived. Contact an admin if you need access restored.';
+        el.classList.remove('hidden');
+        return;
+    }
+    const token = await fbUser.getIdTokenResult();
+    currentUser = profile;
+    if (token.claims.admin === true || profile.role === 'admin') isAdmin = true;
     document.getElementById('auth-screen').classList.add('hidden');
     const appEl = document.getElementById('app-content'); appEl.classList.remove('hidden'); appEl.classList.add('flex');
     startFirestoreListeners(); syncNav(); switchTab('dashboard');
@@ -429,8 +600,9 @@ function renderAll() {
 }
 
 function renderDashboard() {
+    const myLeadSpots = (getLeadsByUserId()[currentUser.id] || []);
     document.getElementById('dash-user-name').textContent = currentUser.name || 'Member';
-    document.getElementById('dash-user-role-line').textContent = `${isAdmin?'Admin':isLeadOrAdmin()?'Lead':(currentUser.role||'student').toUpperCase()} • ${currentUser.subteam||''}`;
+    document.getElementById('dash-user-role-line').textContent = `${isAdmin?'Admin':myLeadSpots.length?`Lead (${myLeadSpots.join(', ')})`:(currentUser.role||'student').toUpperCase()} • ${currentUser.subteam||''}`;
     const totalH = state.logs.reduce((s,l)=>s+Number(l.hours||0),0), myH = state.logs.filter(l=>l.studentId===currentUser.id).reduce((s,l)=>s+Number(l.hours||0),0), att = getAttendanceStats(currentUser.id);
     document.getElementById('stat-total-hours').textContent = totalH.toFixed(2); document.getElementById('stat-my-hours').textContent = myH.toFixed(2);
     document.getElementById('stat-active-tasks').textContent = state.tasks.filter(t=>!t.archived&&t.status!=='done').length;
@@ -439,13 +611,14 @@ function renderDashboard() {
     const anns = [...state.announcements].sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
     const urgent = anns.find(a=>a.priority==='urgent'&&!(a.readBy||[]).includes(currentUser.id));
     const banner = document.getElementById('dash-announce-banner'); banner.classList.toggle('hidden',!urgent);
-    if (urgent) banner.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 flex justify-between"><div><div class="text-xs font-black text-red-800">URGENT</div><div class="text-sm font-bold">${esc(urgent.title)}</div><div class="text-xs">${esc(urgent.body)}</div></div><button type="button" onclick="updateDoc(doc(db,'announcements','${urgent.id}'),{readBy:arrayUnion('${currentUser.id}')})" class="px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-bold h-fit">Got it</button></div>`;
+    if (urgent) banner.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 border border-red-200 flex justify-between"><div><div class="text-xs font-black text-red-800">URGENT</div><div class="text-sm font-bold">${esc(urgent.title)}</div><div class="text-xs">${esc(urgent.body)}</div></div><button type="button" onclick="markAnnouncementRead('${urgent.id}')" class="px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-bold h-fit">Got it</button></div>`;
     document.getElementById('dash-announcements').innerHTML = anns.slice(0,4).map(a=>`<div class="p-3 rounded-xl border bg-gray-50"><div class="text-xs font-black">${esc(a.title)}</div><p class="text-xs text-gray-600">${esc(a.body)}</p></div>`).join('') || `<p class="text-xs text-gray-400 italic">No announcements.</p>`;
     document.getElementById('dash-recent-logs').innerHTML = [...state.logs].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5).map(l=>`<div class="p-3 rounded-xl border bg-gray-50 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong> • ${esc(l.description)}</span><span class="font-bold text-accent_orange">${Number(l.hours||0).toFixed(2)}h</span></div>`).join('');
     document.getElementById('dash-my-tasks').innerHTML = state.tasks.filter(t=>!t.archived&&(t.assignees||[]).includes(currentUser.id)).map(t=>`<div onclick="openTaskModal('${t.id}')" class="p-3 rounded-xl border hover:border-primary cursor-pointer text-xs font-bold">${esc(t.title)}</div>`).join('');
-    document.getElementById('dash-upcoming-meetings').innerHTML = state.meetings.filter(m=>!m.date||m.date>=todayStr()).slice(0,5).map(m=>`<div class="p-3 rounded-xl border bg-gray-50 flex justify-between text-xs"><strong>${esc(m.title)}</strong><span>${esc(m.date)} • ${esc(m.startTime||'')}–${esc(m.endTime||'')} @ ${esc(m.location||'TBD')}</span></div>`).join('');
+    document.getElementById('dash-upcoming-meetings').innerHTML = state.meetings.filter(m=>m.status!=='ended'&&(!m.date||m.date>=todayStr())).slice(0,5).map(m=>`<div class="p-3 rounded-xl border bg-gray-50 flex justify-between text-xs"><strong>${esc(m.title)}</strong><span>${esc(m.date)} • ${esc(m.startTime||'')}–${esc(m.endTime||'')} @ ${esc(m.location||'TBD')}</span></div>`).join('');
     document.getElementById('dash-my-attendance-list').innerHTML = state.meetings.filter(m=>(m.attendees||[]).includes(currentUser.id)).map(m=>`<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold">${esc(m.title)} (${esc(m.date)})</div>`).join('');
 }
+window.markAnnouncementRead = async (id) => updateDoc(doc(db,'announcements',id),{readBy:arrayUnion(currentUser.id)});
 window.openAnnounceModal = () => { if(!isLeadOrAdmin()) return showToast('Leads/Admin only','error'); document.getElementById('announce-form').reset(); openModal('announce-modal'); };
 
 window.renderKanban = () => {
@@ -454,22 +627,111 @@ window.renderKanban = () => {
     ['todo','in_progress','needs_review','blocked','done'].forEach(st=>{const items=state.tasks.filter(t=>!t.archived&&(t.status||'todo')===st&&(sub==='all'||t.subteam===sub)); document.getElementById(`kanban-count-${st}`).textContent=items.length; document.getElementById(`kanban-col-${st}`).innerHTML=items.map(t=>`<div draggable="true" ondragstart="draggedTaskId='${t.id}'" onclick="openTaskModal('${t.id}')" class="task-card bg-white rounded-xl p-3 border shadow-sm"><div class="text-xs font-extrabold">${esc(t.title)}</div><div class="text-[10px] text-primary font-bold">${esc(t.subteam||'')}</div></div>`).join('');});
 };
 window.handleTaskDrop = async (e,st) => { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const t=state.tasks.find(x=>x.id===draggedTaskId); draggedTaskId=null; if(!t||t.status===st) return; t.status=st; t.updatedAt=new Date().toISOString(); await setDoc(doc(db,'tasks',t.id),t,{merge:true}); };
-window.openTaskModal = (id=null) => { const ex=id?state.tasks.find(x=>x.id===id):null; document.getElementById('task-modal-title').textContent=ex?'Edit Task':'New Task'; document.getElementById('task-id').value=ex?.id||''; document.getElementById('task-title').value=ex?.title||''; document.getElementById('task-project').innerHTML=state.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); document.getElementById('task-subteam').innerHTML=SUBTEAMS.map(s=>`<option ${s===ex?.subteam?'selected':''}>${s}</option>`).join(''); document.getElementById('task-status').value=ex?.status||'todo'; document.getElementById('task-deadline').value=ex?.deadline||''; document.getElementById('task-desc').value=ex?.description||''; const set=new Set(ex?.assignees||[]); document.getElementById('task-assignees-box').innerHTML=state.students.filter(s=>!s.archived).map(u=>`<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id)?'checked':''}>${esc(u.name)}</label>`).join(''); document.getElementById('task-edit-actions').classList.toggle('hidden',!ex); document.getElementById('task-delete-btn').classList.toggle('hidden',!ex||!isAdmin); document.getElementById('task-submission-wrap').classList.toggle('hidden',!ex); openModal('task-modal'); };
+
+window.openTaskModal = (id=null) => {
+    const ex=id?state.tasks.find(x=>x.id===id):null;
+    document.getElementById('task-modal-title').textContent=ex?'Edit Task':'New Task';
+    document.getElementById('task-id').value=ex?.id||''; document.getElementById('task-title').value=ex?.title||'';
+    document.getElementById('task-project').innerHTML=state.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    document.getElementById('task-subteam').innerHTML=SUBTEAMS.map(s=>`<option ${s===ex?.subteam?'selected':''}>${s}</option>`).join('');
+    document.getElementById('task-status').value=ex?.status||'todo'; document.getElementById('task-deadline').value=ex?.deadline||'';
+    document.getElementById('task-desc').value=ex?.description||'';
+    const set=new Set(ex?.assignees||[]);
+    document.getElementById('task-assignees-box').innerHTML=state.students.filter(s=>!s.archived).map(u=>`<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id)?'checked':''}>${esc(u.name)}</label>`).join('');
+    document.getElementById('task-edit-actions').classList.toggle('hidden',!ex);
+    document.getElementById('task-delete-btn').classList.toggle('hidden',!ex||!isAdmin);
+    const subWrap = document.getElementById('task-submission-wrap');
+    subWrap.classList.toggle('hidden', !ex);
+    if (ex) {
+        const mySub = state.taskSubmissions.find(s => s.taskId === ex.id && s.submittedById === currentUser.id);
+        const badge = document.getElementById('task-sub-status-badge');
+        badge.textContent = mySub ? `Submitted (${mySub.deliverableType || 'Deliverable'})` : 'Not submitted';
+        badge.className = mySub ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold' : 'px-2 py-0.5 rounded-full bg-white border text-[10px] font-bold text-gray-600';
+        document.getElementById('task-sub-url').value = mySub?.url || '';
+        document.getElementById('task-sub-note').value = mySub?.note || '';
+        document.getElementById('task-sub-ready').checked = ex.status === 'needs_review';
+    }
+    openModal('task-modal');
+};
+
 window.archiveCurrentTask = async () => { const t=state.tasks.find(x=>x.id===document.getElementById('task-id').value); if(!t) return; t.archived=true; await setDoc(doc(db,'tasks',t.id),t,{merge:true}); closeModal('task-modal'); };
 window.deleteCurrentTask = async () => { if(!isAdmin) return; const id=document.getElementById('task-id').value; if(await showConfirm('Delete','Delete permanently?')) await deleteDoc(doc(db,'tasks',id)); closeModal('task-modal'); };
 window.openArchiveModal = () => { document.getElementById('archived-tasks-list').innerHTML=state.tasks.filter(t=>t.archived).map(t=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs font-bold"><span>${esc(t.title)}</span><button type="button" onclick="restoreTask('${t.id}')" class="px-2 py-1 bg-primary text-white rounded-lg">Restore</button></div>`).join(''); openModal('archive-modal'); };
 window.restoreTask = async (id) => { await updateDoc(doc(db,'tasks',id),{archived:false}); openArchiveModal(); };
 window.exportTasksCsv = (scope) => { const list=scope==='all'?state.tasks:state.tasks.filter(t=>!t.archived&&(t.status||'todo')===scope); downloadCsv(`slipstream_tasks_${scope}_${todayStr()}.csv`,[['Title','Status','Archived','Subteam','Deadline'],...list.map(t=>[t.title,t.status,t.archived?'yes':'no',t.subteam,t.deadline||''])]); };
-window.submitTaskDeliverable = async () => { const t=state.tasks.find(x=>x.id===document.getElementById('task-id').value); if(!t) return; const id=gid('tsub'); await setDoc(doc(db,'taskSubmissions',id),{id,taskId:t.id,taskTitle:t.title,subteam:t.subteam||'',url:safeUrl(document.getElementById('task-sub-url').value.trim()),note:document.getElementById('task-sub-note').value.trim(),submittedById:currentUser.id,submittedByName:currentUser.name,createdAt:new Date().toISOString()}); document.getElementById('task-sub-url').value=''; document.getElementById('task-sub-note').value=''; showToast('Submitted!'); };
+
+window.submitTaskDeliverable = async () => {
+    const t=state.tasks.find(x=>x.id===document.getElementById('task-id').value); if(!t) return;
+    const type = document.getElementById('task-sub-type').value;
+    const url = safeUrl(document.getElementById('task-sub-url').value.trim());
+    const note = document.getElementById('task-sub-note').value.trim();
+    const ready = document.getElementById('task-sub-ready').checked;
+    if (!url && !note) return showToast('Add a deliverable link or note', 'error');
+    const id=gid('tsub');
+    await setDoc(doc(db,'taskSubmissions',id),{id,taskId:t.id,taskTitle:t.title,subteam:t.subteam||'',deliverableType:type,url,note,submittedById:currentUser.id,submittedByName:currentUser.name,createdAt:new Date().toISOString()});
+    if (ready && t.status !== 'done') await updateDoc(doc(db,'tasks',t.id),{status:'needs_review',updatedAt:new Date().toISOString()});
+    showToast('Deliverable submitted to Leads Hub!');
+    openTaskModal(t.id);
+};
 
 window.renderMeetingsTab = () => {
     const f=document.getElementById('meetings-tab-subteam-filter'); if(f&&f.options.length<=1) f.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join('');
     const sub=f?.value||'all', mOnly=!!document.getElementById('meetings-tab-mentor-only')?.checked, canM=isLeadOrAdmin(), tStr=todayStr();
-    const card = m => { const mentors=m.signedUpMentors||[], iSigned=mentors.some(x=>x.id===currentUser.id); return `<div class="bg-white rounded-2xl border ${m.mentorNeeded?'border-amber-300':''} p-4 flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-sm font-black">${esc(m.title)} ${m.mentorNeeded?'<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">Mentor Needed</span>':''}</h3><p class="text-xs text-gray-500">${esc(m.date)} • ${esc(m.startTime||'')}–${esc(m.endTime||'')} @ ${esc(m.location||'TBD')} • ${(m.attendees||[]).length} present</p></div><div class="flex gap-2">${currentUser.role==='mentor'||isAdmin?`<button type="button" onclick="toggleMentorSignUp('${m.id}')" class="px-3 py-1.5 bg-accent_cyan text-white rounded-lg text-xs font-bold">${iSigned?'Signed Up':'Mentor Sign Up'}</button>`:''}${canM?`<button type="button" onclick="toggleMentorReq('${m.id}')" class="px-3 py-1.5 bg-amber-50 border rounded-lg text-xs font-bold">${m.mentorNeeded?'Clear Req':'Request Mentor'}</button><button type="button" onclick="openAttendanceModal('${m.id}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">Attendance</button><button type="button" onclick="openMeetingModal('${m.id}')" class="px-3 py-1.5 bg-gray-100 rounded-lg text-xs font-bold">Edit</button>`:''}</div></div>`; };
+    const card = m => {
+        const mentors=m.signedUpMentors||[], iSigned=mentors.some(x=>x.id===currentUser.id), ended=m.status==='ended';
+        return `<div class="bg-white rounded-2xl border ${m.mentorNeeded?'border-amber-300':''} p-4 flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-sm font-black">${esc(m.title)} ${ended?'<span class="ml-1 px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px]">Ended</span>':''} ${m.mentorNeeded?'<span class="ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px]">Mentor Needed</span>':''}</h3><p class="text-xs text-gray-500">${esc(m.date)} • ${esc(m.startTime||'')}–${esc(m.endTime||'')} @ ${esc(m.location||'TBD')} • ${(m.attendees||[]).length} attendees${m.actualDurationHours?` • ${formatDuration(m.actualDurationHours)}`:''}</p></div><div class="flex flex-wrap gap-2">${currentUser.role==='mentor'||isAdmin?`<button type="button" onclick="toggleMentorSignUp('${m.id}')" class="px-3 py-1.5 bg-accent_cyan text-white rounded-lg text-xs font-bold">${iSigned?'Signed Up':'Mentor Sign Up'}</button>`:''}${canM?`${!ended?`<button type="button" onclick="openEndMeetingModal('${m.id}')" class="px-3 py-1.5 bg-accent_orange text-white rounded-lg text-xs font-bold">End &amp; Email Attendees</button>`:''}<button type="button" onclick="toggleMentorReq('${m.id}')" class="px-3 py-1.5 bg-amber-50 border rounded-lg text-xs font-bold">${m.mentorNeeded?'Clear Req':'Request Mentor'}</button><button type="button" onclick="openAttendanceModal('${m.id}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold">Attendance</button><button type="button" onclick="openMeetingModal('${m.id}')" class="px-3 py-1.5 bg-gray-100 rounded-lg text-xs font-bold">Edit</button>`:''}</div></div>`;
+    };
     const list = state.meetings.filter(m=>(!mOnly||m.mentorNeeded)&&(sub==='all'||m.subteam===sub||m.subteam==='All Subteams'));
-    document.getElementById('meetings-tab-upcoming-list').innerHTML = list.filter(m=>!m.date||m.date>=tStr).map(card).join('');
-    document.getElementById('meetings-tab-past-list').innerHTML = list.filter(m=>m.date&&m.date<tStr).map(card).join('');
+    document.getElementById('meetings-tab-upcoming-list').innerHTML = list.filter(m=>m.status!=='ended'&&(!m.date||m.date>=tStr)).map(card).join('');
+    document.getElementById('meetings-tab-past-list').innerHTML = list.filter(m=>m.status==='ended'||(m.date&&m.date<tStr)).map(card).join('');
 };
+
+window.openEndMeetingModal = (id) => {
+    if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error');
+    const m = state.meetings.find(x => x.id === id); if (!m) return;
+    document.getElementById('end-meeting-id').value = m.id;
+    document.getElementById('end-meeting-summary').textContent = `${m.title} (${m.date}) • ${(m.attendees||[]).length} attendee(s) will receive email with ${SITE_URL}`;
+    document.getElementById('end-meeting-duration-preset').value = '2';
+    document.getElementById('end-meeting-duration-hours').value = '2';
+    document.getElementById('end-meeting-notes').value = '';
+    openModal('end-meeting-modal');
+};
+window.syncMeetingDurationPreset = () => {
+    const v = document.getElementById('end-meeting-duration-preset').value;
+    if (v !== 'custom') document.getElementById('end-meeting-duration-hours').value = v;
+};
+
+document.getElementById('end-meeting-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = document.getElementById('end-meeting-id').value;
+    const m = state.meetings.find(x => x.id === id); if (!m) return;
+    const hours = Math.max(0.25, Number(document.getElementById('end-meeting-duration-hours').value || 1));
+    const notes = document.getElementById('end-meeting-notes').value.trim();
+    const durationLabel = formatDuration(hours);
+
+    await updateDoc(doc(db, 'meetings', m.id), {
+        status: 'ended',
+        endedAt: new Date().toISOString(),
+        actualDurationHours: hours,
+        recapNotes: notes
+    });
+
+    const attendeeIds = new Set(m.attendees || []);
+    const mentorIds = new Set((m.signedUpMentors || []).map(x => x.id));
+    const studentEmails = state.students.filter(s => !s.archived && s.email && s.role !== 'mentor' && attendeeIds.has(s.id)).map(s => s.email);
+    const mentorEmails = state.students.filter(s => !s.archived && s.email && s.role === 'mentor' && (mentorIds.has(s.id) || attendeeIds.has(s.id))).map(s => s.email);
+
+    const applyTpl = (t) => t
+        .replace(/\{\{meetingTitle\}\}/g, m.title || 'Meeting')
+        .replace(/\{\{durationLabel\}\}/g, durationLabel)
+        .replace(/\{\{notes\}\}/g, notes ? `Notes: ${notes}` : '');
+
+    if (studentEmails.length) await dispatchEmail(studentEmails, applyTpl(emailSettings.meetingEndStudentSubject), applyTpl(emailSettings.meetingEndStudentBody));
+    if (mentorEmails.length) await dispatchEmail(mentorEmails, applyTpl(emailSettings.meetingEndMentorSubject), applyTpl(emailSettings.meetingEndMentorBody));
+    closeModal('end-meeting-modal');
+    showToast(`Meeting ended (${durationLabel})`);
+});
+
 window.openMeetingModal = (id=null) => { if(!isLeadOrAdmin()) return showToast('Leads/Admin only','error'); const ex=id?state.meetings.find(x=>x.id===id):null; document.getElementById('meeting-id').value=ex?.id||''; document.getElementById('meeting-title').value=ex?.title||''; document.getElementById('meeting-date').value=ex?.date||todayStr(); document.getElementById('meeting-start').value=ex?.startTime||'15:30'; document.getElementById('meeting-end').value=ex?.endTime||'17:30'; document.getElementById('meeting-location').value=ex?.location||''; document.getElementById('meeting-mentor-needed').checked=!!ex?.mentorNeeded; document.getElementById('meeting-subteam').innerHTML=`<option>All Subteams</option>`+SUBTEAMS.map(s=>`<option ${s===ex?.subteam?'selected':''}>${s}</option>`).join(''); openModal('meeting-modal'); };
 window.toggleMentorReq = async id => { const m=state.meetings.find(x=>x.id===id); if(m) await updateDoc(doc(db,'meetings',id),{mentorNeeded:!m.mentorNeeded}); };
 window.toggleMentorSignUp = async id => { const m=state.meetings.find(x=>x.id===id); if(!m) return; const arr=[...(m.signedUpMentors||[])], idx=arr.findIndex(x=>x.id===currentUser.id); if(idx>=0) arr.splice(idx,1); else arr.push({id:currentUser.id,name:currentUser.name}); await updateDoc(doc(db,'meetings',id),{signedUpMentors:arr}); };
@@ -487,19 +749,25 @@ window.openCalendarEventModal = (id=null) => { const ex=id?state.calendarEvents.
 window.deleteCurrentCalendarEvent = async () => { await deleteDoc(doc(db,'calendarEvents',document.getElementById('cal-event-id').value)); closeModal('calendar-event-modal'); };
 function renderCalendar() { const y=calCursor.getFullYear(),mo=calCursor.getMonth(); document.getElementById('calendar-month-label').textContent=calCursor.toLocaleString('en-US',{month:'long',year:'numeric'}); const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate(); let html=''; for(let i=0;i<first;i++) html+=`<div class="min-h-[70px] bg-gray-50 rounded-xl"></div>`; for(let d=1;d<=days;d++){const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const pills=[...state.meetings.filter(m=>m.date===ds).map(m=>`<div class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold truncate">${esc(m.title)}</div>`),...state.calendarEvents.filter(e=>e.date===ds).map(e=>`<div onclick="openCalendarEventModal('${e.id}')" class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold truncate cursor-pointer">${esc(e.title)}</div>`)].join(''); html+=`<div class="min-h-[70px] p-1.5 border rounded-xl bg-white"><div class="text-[11px] font-extrabold">${d}</div>${pills}</div>`;} document.getElementById('calendar-grid').innerHTML=html; }
 
-window.renderBuyRequests = () => { const s=document.getElementById('buyreq-subteam'); if(s&&!s.options.length) s.innerHTML=SUBTEAMS.map(x=>`<option>${x}</option>`).join(''); const f=document.getElementById('buyreq-status-filter')?.value||'all'; document.getElementById('buyreq-list').innerHTML=state.buyRequests.filter(r=>f==='all'||(r.status||'Pending')===f).map(r=>{const canDel=isAdmin||r.requestedById===currentUser.id; return `<div class="p-3.5 rounded-xl border bg-gray-50 flex justify-between items-center"><div><div class="text-xs font-black">${esc(r.itemName)} (x${r.quantity||1})</div><div class="text-[11px] text-gray-500">${esc(r.subteam)} • ${esc(r.status||'Pending')}</div></div><div class="flex gap-1.5">${isAdmin?`<select onchange="updateDoc(doc(db,'buyRequests','${r.id}'),{status:this.value})" class="px-2 py-1 border rounded-lg bg-white text-xs">${['Pending','Approved','Ordered','Received','Denied'].map(st=>`<option ${st===r.status?'selected':''}>${st}</option>`).join('')}</select>`:''}${canDel?`<button type="button" onclick="deleteDoc(doc(db,'buyRequests','${r.id}'))" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`:''}</div></div>`;}).join(''); };
+window.renderBuyRequests = () => { const s=document.getElementById('buyreq-subteam'); if(s&&!s.options.length) s.innerHTML=SUBTEAMS.map(x=>`<option>${x}</option>`).join(''); const f=document.getElementById('buyreq-status-filter')?.value||'all'; document.getElementById('buyreq-list').innerHTML=state.buyRequests.filter(r=>f==='all'||(r.status||'Pending')===f).map(r=>{const canDel=isAdmin||r.requestedById===currentUser.id; return `<div class="p-3.5 rounded-xl border bg-gray-50 flex justify-between items-center"><div><div class="text-xs font-black">${esc(r.itemName)} (x${r.quantity||1})</div><div class="text-[11px] text-gray-500">${esc(r.subteam)} • ${esc(r.status||'Pending')}</div></div><div class="flex gap-1.5">${isAdmin?`<select onchange="updateBuyStatus('${r.id}',this.value)" class="px-2 py-1 border rounded-lg bg-white text-xs">${['Pending','Approved','Ordered','Received','Denied'].map(st=>`<option ${st===r.status?'selected':''}>${st}</option>`).join('')}</select>`:''}${canDel?`<button type="button" onclick="deleteItemDoc('buyRequests','${r.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`:''}</div></div>`;}).join(''); };
+window.updateBuyStatus = (id, status) => updateDoc(doc(db,'buyRequests',id),{status});
+window.deleteItemDoc = (col, id) => deleteDoc(doc(db,col,id));
 window.exportBuyRequestsCsv = mode => { const rows=[['Item','Qty','Cost','Subteam','Status','By','Reason'],...state.buyRequests.map(r=>[r.itemName,r.quantity,r.unitCost,r.subteam,r.status,r.requestedByName,r.reason])]; if(mode==='copy') return copyText(rows.map(r=>r.join(',')).join('\n'),'Copied!'); downloadCsv(`slipstream_buy_${todayStr()}.csv`,rows); };
 
 window.openReelModal = () => { document.getElementById('reel-form').reset(); document.getElementById('reel-subteam').innerHTML=SUBTEAMS.map(s=>`<option>${s}</option>`).join(''); openModal('reel-modal'); };
-window.renderReels = () => { const f=document.getElementById('reels-subteam-filter'); if(f&&f.options.length<=1) f.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join(''); const sub=f?.value||'all'; document.getElementById('reels-feed').innerHTML=state.reels.filter(r=>sub==='all'||r.subteam===sub).map(r=>{const likes=r.likes||[],liked=likes.includes(currentUser.id),cmts=r.comments||[],open=openReelComments.has(r.id); return `<article class="bg-white rounded-2xl border overflow-hidden"><div class="p-3.5 flex justify-between text-xs font-black"><span>${esc(r.authorName)}</span><span class="text-primary">${esc(r.subteam)}</span></div>${r.mediaType==='image'?`<img src="${esc(r.url)}" class="w-full max-h-96 object-cover">`:`<video src="${esc(r.url)}" controls playsinline class="w-full max-h-96 bg-black"></video>`}<div class="p-4 space-y-2"><p class="text-xs font-semibold">${esc(r.caption)}</p><div class="flex gap-2"><button type="button" onclick="updateDoc(doc(db,'reels','${r.id}'),{likes:${liked?'arrayRemove':'arrayUnion'}('${currentUser.id}')})" class="px-3 py-1 border rounded-lg text-xs font-bold">${likes.length} ♥</button><button type="button" onclick="if(openReelComments.has('${r.id}'))openReelComments.delete('${r.id}');else openReelComments.add('${r.id}');renderReels();" class="px-3 py-1 border rounded-lg text-xs font-bold">${cmts.length} Comments</button></div><div class="${open?'':'hidden'} space-y-1.5 pt-2 border-t">${cmts.map(c=>`<div class="p-2 bg-gray-50 rounded-lg text-xs"><strong>${esc(c.authorName)}:</strong> ${esc(c.text)}</div>`).join('')}<form onsubmit="event.preventDefault();const i=this.querySelector('input');updateDoc(doc(db,'reels','${r.id}'),{comments:arrayUnion({authorName:currentUser.name,text:i.value.trim(),createdAt:new Date().toISOString()})});i.value='';" class="flex gap-2"><input required class="flex-1 px-2 py-1 border rounded-lg text-xs"><button class="px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-bold">Post</button></form></div></div></article>`;}).join(''); };
+window.renderReels = () => { const f=document.getElementById('reels-subteam-filter'); if(f&&f.options.length<=1) f.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join(''); const sub=f?.value||'all'; document.getElementById('reels-feed').innerHTML=state.reels.filter(r=>sub==='all'||r.subteam===sub).map(r=>{const likes=r.likes||[],liked=likes.includes(currentUser.id),cmts=r.comments||[],open=openReelComments.has(r.id); return `<article class="bg-white rounded-2xl border overflow-hidden"><div class="p-3.5 flex justify-between text-xs font-black"><span>${esc(r.authorName)}</span><span class="text-primary">${esc(r.subteam)}</span></div>${r.mediaType==='image'?`<img src="${esc(r.url)}" class="w-full max-h-96 object-cover">`:`<video src="${esc(r.url)}" controls playsinline class="w-full max-h-96 bg-black"></video>`}<div class="p-4 space-y-2"><p class="text-xs font-semibold">${esc(r.caption)}</p><div class="flex gap-2"><button type="button" onclick="toggleReelLike('${r.id}',${liked})" class="px-3 py-1 border rounded-lg text-xs font-bold">${likes.length} ♥</button><button type="button" onclick="toggleReelComments('${r.id}')" class="px-3 py-1 border rounded-lg text-xs font-bold">${cmts.length} Comments</button></div><div class="${open?'':'hidden'} space-y-1.5 pt-2 border-t">${cmts.map(c=>`<div class="p-2 bg-gray-50 rounded-lg text-xs"><strong>${esc(c.authorName)}:</strong> ${esc(c.text)}</div>`).join('')}<form onsubmit="submitReelComment(event,'${r.id}')" class="flex gap-2"><input required class="flex-1 px-2 py-1 border rounded-lg text-xs"><button class="px-2.5 py-1 bg-primary text-white rounded-lg text-xs font-bold">Post</button></form></div></div></article>`;}).join(''); };
+window.toggleReelLike = (id,liked) => updateDoc(doc(db,'reels',id),{likes:liked?arrayRemove(currentUser.id):arrayUnion(currentUser.id)});
+window.toggleReelComments = (id) => { if(openReelComments.has(id))openReelComments.delete(id); else openReelComments.add(id); renderReels(); };
+window.submitReelComment = (e,id) => { e.preventDefault(); const i=e.target.querySelector('input'); updateDoc(doc(db,'reels',id),{comments:arrayUnion({authorName:currentUser.name,text:i.value.trim(),createdAt:new Date().toISOString()})}); i.value=''; };
 window.adminExportReelsCSV = () => { if(!isAdmin) return; downloadCsv(`slipstream_reels_${todayStr()}.csv`,[['Date','Author','Subteam','Type','Caption','URL','Likes'],...state.reels.map(r=>[(r.createdAt||'').slice(0,10),r.authorName,r.subteam,r.mediaType,r.caption,r.url,(r.likes||[]).length])]); };
 
 window.generateRecap = () => { const tf=document.getElementById('recap-timeframe')?.value||'week',sub=document.getElementById('recap-subteam')?.value||'all',cut=tf==='today'?todayStr():tf==='week'?daysAgoStr(7):tf==='month'?daysAgoStr(31):''; document.getElementById('recap-content').innerHTML=state.logs.filter(l=>(!cut||l.date>=cut)&&(sub==='all'||l.subteam===sub)).map(l=>`<div class="bg-white rounded-2xl border p-4 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong> • ${esc(l.description)}</span><span class="font-bold text-accent_orange">${Number(l.hours||0).toFixed(2)}h</span></div>`).join(''); };
 window.copyRecapSummary = () => copyText(document.getElementById('recap-content').innerText,'Recap copied!');
 
-window.renderQuotesWall = () => { document.getElementById('quotes-count-badge').textContent=`${state.quotes.length} quotes`; document.getElementById('quotes-list').innerHTML=state.quotes.map(q=>{const likes=q.likes||[],liked=likes.includes(currentUser.id),canDel=isAdmin||q.submittedById===currentUser.id; return `<div class="bg-white rounded-2xl border p-4 space-y-2"><p class="text-sm font-bold">&ldquo;${esc(q.text)}&rdquo;</p><p class="text-xs font-extrabold text-primary">&mdash; ${esc(q.speaker)}</p><div class="flex justify-between text-[11px]"><button type="button" onclick="updateDoc(doc(db,'quotes','${q.id}'),{likes:${liked?'arrayRemove':'arrayUnion'}('${currentUser.id}')})" class="font-bold">${likes.length} ♥</button>${canDel?`<button type="button" onclick="deleteDoc(doc(db,'quotes','${q.id}'))" class="text-red-600 font-bold">Delete</button>`:''}</div></div>`;}).join(''); };
+window.renderQuotesWall = () => { document.getElementById('quotes-count-badge').textContent=`${state.quotes.length} quotes`; document.getElementById('quotes-list').innerHTML=state.quotes.map(q=>{const likes=q.likes||[],liked=likes.includes(currentUser.id),canDel=isAdmin||q.submittedById===currentUser.id; return `<div class="bg-white rounded-2xl border p-4 space-y-2"><p class="text-sm font-bold">&ldquo;${esc(q.text)}&rdquo;</p><p class="text-xs font-extrabold text-primary">&mdash; ${esc(q.speaker)}</p><div class="flex justify-between text-[11px]"><button type="button" onclick="toggleQuoteLike('${q.id}',${liked})" class="font-bold">${likes.length} ♥</button>${canDel?`<button type="button" onclick="deleteItemDoc('quotes','${q.id}')" class="text-red-600 font-bold">Delete</button>`:''}</div></div>`;}).join(''); };
+window.toggleQuoteLike = (id,liked) => updateDoc(doc(db,'quotes',id),{likes:liked?arrayRemove(currentUser.id):arrayUnion(currentUser.id)});
 
-window.renderLeadsDashboard = () => { const s=document.getElementById('lead-res-subteam'); if(s&&!s.options.length) s.innerHTML=`<option>All Subteams</option>`+SUBTEAMS.map(x=>`<option>${x}</option>`).join(''); document.getElementById('lead-submissions-count').textContent=state.taskSubmissions.length; document.getElementById('lead-task-submissions-list').innerHTML=state.taskSubmissions.map(x=>`<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(x.taskTitle)}</strong> by ${esc(x.submittedByName)} — ${esc(x.note||'')} ${x.url?`<a href="${esc(x.url)}" target="_blank" class="text-primary underline">Link</a>`:''}</div>`).join(''); const q=(document.getElementById('lead-res-search')?.value||'').toLowerCase(); document.getElementById('lead-resources-list').innerHTML=state.leadResources.filter(r=>!q||(r.title||'').toLowerCase().includes(q)).map(r=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs"><a href="${esc(safeUrl(r.url))}" target="_blank" class="font-bold text-primary underline">${esc(r.title)}</a><span>${esc(r.subteam)}</span></div>`).join(''); document.getElementById('lead-tasks-list').innerHTML=state.tasks.filter(t=>!t.archived&&t.status!=='done').map(t=>`<div onclick="openTaskModal('${t.id}')" class="p-2.5 bg-gray-50 border rounded-xl text-xs font-bold cursor-pointer">${esc(t.title)}</div>`).join(''); };
+window.renderLeadsDashboard = () => { const s=document.getElementById('lead-res-subteam'); if(s&&!s.options.length) s.innerHTML=`<option>All Subteams</option>`+SUBTEAMS.map(x=>`<option>${x}</option>`).join(''); document.getElementById('lead-submissions-count').textContent=state.taskSubmissions.length; document.getElementById('lead-task-submissions-list').innerHTML=state.taskSubmissions.map(x=>`<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(x.taskTitle)}</strong> <span class="text-primary font-bold">[${esc(x.deliverableType||'Deliverable')}]</span> by ${esc(x.submittedByName)} — ${esc(x.note||'')} ${x.url?`<a href="${esc(x.url)}" target="_blank" class="text-primary underline">Link</a>`:''}</div>`).join(''); const q=(document.getElementById('lead-res-search')?.value||'').toLowerCase(); document.getElementById('lead-resources-list').innerHTML=state.leadResources.filter(r=>!q||(r.title||'').toLowerCase().includes(q)).map(r=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs"><a href="${esc(safeUrl(r.url))}" target="_blank" class="font-bold text-primary underline">${esc(r.title)}</a><span>${esc(r.subteam)}</span></div>`).join(''); document.getElementById('lead-tasks-list').innerHTML=state.tasks.filter(t=>!t.archived&&t.status!=='done').map(t=>`<div onclick="openTaskModal('${t.id}')" class="p-2.5 bg-gray-50 border rounded-xl text-xs font-bold cursor-pointer">${esc(t.title)}</div>`).join(''); };
 window.sendMeetingEndEmail = aud => { if(!isLeadOrAdmin()) return; const isM=aud==='mentors',emails=state.students.filter(s=>!s.archived&&s.email&&(isM?s.role==='mentor':s.role!=='mentor')).map(s=>s.email); dispatchEmail(emails,isM?emailSettings.meetingEndMentorSubject:emailSettings.meetingEndStudentSubject,isM?emailSettings.meetingEndMentorBody:emailSettings.meetingEndStudentBody); };
 
 function renderLeaderboard() { const sub=document.getElementById('leaderboard-subteam-select'); if(sub&&!sub.options.length) sub.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join(''); window.handleLeaderboardSubteamChange(); const counts={}; SUBTEAMS.forEach(s=>counts[s]=0); state.meetings.forEach(m=>{if(counts[m.subteam]!=null)counts[m.subteam]++;}); document.getElementById('total-meetings-badge').textContent=`${state.meetings.length} Sessions`; document.getElementById('subteam-meetings-leaderboard').innerHTML=SUBTEAMS.map(s=>({s,c:counts[s]})).sort((a,b)=>b.c-a.c).map((it,i)=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs font-bold"><span>${i+1}. ${it.s}</span><span>${it.c}</span></div>`).join(''); }
@@ -507,13 +775,46 @@ window.handleLeaderboardSubteamChange = () => { const sub=document.getElementByI
 window.renderStudentOverview = () => { const sub=document.getElementById('leaderboard-subteam-select')?.value||'all',id=document.getElementById('student-select')?.value||'all',logs=state.logs.filter(l=>(sub==='all'||l.subteam===sub)&&(id==='all'||l.studentId===id)); document.getElementById('student-summary').innerHTML=`<div class="bg-white rounded-2xl p-4 border text-xl font-black text-primary">${logs.reduce((s,l)=>s+Number(l.hours||0),0).toFixed(2)} hrs</div><div class="bg-white rounded-2xl p-4 border text-xl font-black text-accent_orange">${logs.length} logs</div><div class="bg-white rounded-2xl p-4 border text-xl font-black text-accent_cyan">${new Set(logs.map(l=>l.date)).size} days</div>`; document.getElementById('student-logs').innerHTML=logs.map(l=>`<div class="bg-white rounded-xl border p-3 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong>: ${esc(l.description)}</span><span>${Number(l.hours).toFixed(2)}h</span></div>`).join(''); };
 
 window.switchAdminSection = sec => { document.querySelectorAll('.admin-sec-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`admin-sec-${sec}`)); document.querySelectorAll('.admin-sec-btn').forEach(b=>b.className=`admin-sec-btn px-3 py-2 rounded-xl text-xs font-bold ${b.getAttribute('data-admin-sec')===sec?'bg-primary text-white':'text-gray-600'}`); renderAdmin(); };
+
+window.assignSubteamLead = async (spot, userId) => {
+    if (!isAdmin) return showToast('Unlock Admin first', 'error');
+    try {
+        await setDoc(doc(db,'settings','subteamLeads'),{[spot]:userId},{merge:true});
+        state.subteamLeads = {...(state.subteamLeads||{}),[spot]:userId};
+        syncNav(); renderAdmin(); showToast(`Updated ${spot} lead!`);
+    } catch (err) { showMessage('Save Lead Failed', `${err.code||''} ${err.message}`); }
+};
+window.removeLeadSpot = async (spot) => {
+    if (!isAdmin || SUBTEAMS.includes(spot)) return;
+    if (!(await showConfirm('Remove Spot', `Remove "${spot}"?`))) return;
+    await updateDoc(doc(db,'settings','subteamLeads'),{[spot]:deleteField()});
+    const next = {...(state.subteamLeads||{})}; delete next[spot]; state.subteamLeads = next;
+    syncNav(); renderAdmin(); showToast(`Removed "${spot}"`);
+};
+window.toggleMemberArchive = async (uid, archive) => {
+    if (!isAdmin) return;
+    const m = state.students.find(s => s.id === uid);
+    if (!(await showConfirm(archive ? 'Archive Member' : 'Restore Member', archive ? `Archive ${m?.name || 'member'}? They will lose login & emails, but all logged hours are preserved.` : `Restore ${m?.name || 'member'}?`))) return;
+    await updateDoc(doc(db,'students',uid),{archived:archive,archivedAt:archive?new Date().toISOString():''});
+    showToast(archive ? 'Archived (logs preserved)' : 'Restored');
+};
+window.upgradeParentToMentor = (uid) => updateDoc(doc(db,'students',uid),{role:'mentor'}).then(()=>showToast('Upgraded to Mentor!'));
+
 function renderAdmin() {
-    const members = state.students.filter(s=>!s.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+    const leadsByUser = getLeadsByUserId();
+    const showArchived = !!document.getElementById('admin-show-archived-roster')?.checked;
+    const roster = state.students.filter(s => showArchived ? true : !s.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
     const spots = [...SUBTEAMS,...Object.keys(state.subteamLeads||{}).filter(k=>!SUBTEAMS.includes(k))];
-    document.getElementById('admin-subteam-leads-grid').innerHTML = spots.map(sp=>`<div class="p-3 bg-gray-50 border rounded-xl space-y-1.5"><div class="flex justify-between text-xs font-black"><span>${esc(sp)}</span>${!SUBTEAMS.includes(sp)?`<button type="button" onclick="updateDoc(doc(db,'settings','subteamLeads'),{'${esc(sp)}':deleteField()})" class="text-red-500"><i class="fa-solid fa-trash"></i></button>`:''}</div><select onchange="setDoc(doc(db,'settings','subteamLeads'),{'${esc(sp)}':this.value},{merge:true})" class="w-full px-2 py-1.5 border rounded-lg bg-white text-xs"><option value="">-- Unassigned --</option>${members.map(m=>`<option value="${m.id}" ${m.id===state.subteamLeads[sp]?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>`).join('');
-    document.getElementById('admin-roster-list').innerHTML = members.map(m=>{const a=getAttendanceStats(m.id); return `<div class="p-3 bg-gray-50 border rounded-xl flex justify-between items-center text-xs"><div><strong>${esc(m.name)}</strong> (${esc(m.role)}) • Wk ${a.weekPct}% / All ${a.allPct}%</div>${m.role==='parent'?`<button type="button" onclick="updateDoc(doc(db,'students','${m.id}'),{role:'mentor'})" class="px-3 py-1.5 bg-accent_cyan text-white rounded-lg font-bold">Upgrade to Mentor</button>`:''}</div>`;}).join('');
-    let tot=0; document.getElementById('admin-all-attendance-list').innerHTML = members.map(m=>{const a=getAttendanceStats(m.id); tot+=a.allHit; return `<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(m.name)}</strong>: Wk ${a.weekPct}% / All ${a.allPct}%</div>`;}).join(''); document.getElementById('admin-attendance-total-badge').textContent=`${tot} check-ins`;
-    document.getElementById('admin-buy-list').innerHTML = state.buyRequests.map(r=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs"><span>${esc(r.itemName)} (${esc(r.status||'Pending')})</span><button type="button" onclick="updateDoc(doc(db,'buyRequests','${r.id}'),{status:'Received'})" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold">Check Off</button></div>`).join('');
+    document.getElementById('admin-subteam-leads-grid').innerHTML = spots.map(sp=>{
+        const isCustom=!SUBTEAMS.includes(sp), activeMembers=state.students.filter(s=>!s.archived).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+        return `<div class="p-3 bg-gray-50 border rounded-xl space-y-1.5"><div class="flex justify-between text-xs font-black"><span>${esc(sp)}</span>${isCustom?`<button type="button" data-spot="${esc(sp)}" onclick="removeLeadSpot(this.dataset.spot)" class="text-red-500"><i class="fa-solid fa-trash"></i></button>`:''}</div><select data-spot="${esc(sp)}" onchange="assignSubteamLead(this.dataset.spot,this.value)" class="w-full px-2 py-1.5 border rounded-lg bg-white text-xs"><option value="">-- Unassigned --</option>${activeMembers.map(m=>`<option value="${esc(m.id)}" ${m.id===(state.subteamLeads||{})[sp]?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>`;
+    }).join('');
+    document.getElementById('admin-roster-list').innerHTML = roster.map(m=>{
+        const a=getAttendanceStats(m.id), leadSpots=leadsByUser[m.id]||[], hrs=state.logs.filter(l=>l.studentId===m.id).reduce((s,l)=>s+Number(l.hours||0),0);
+        return `<div class="p-3 bg-gray-50 border rounded-xl flex flex-wrap justify-between items-center gap-2 text-xs ${m.archived?'opacity-60':''}"><div><strong>${esc(m.name)}</strong> (${esc(m.role)})${leadSpots.length?`<span class="ml-1.5 px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900 font-bold">Lead: ${esc(leadSpots.join(', '))}</span>`:''}${m.archived?`<span class="ml-1.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">Archived</span>`:''}<div class="text-[11px] text-gray-500">${esc(m.email)} • ${hrs.toFixed(2)}h logged • Wk ${a.weekPct}% / All ${a.allPct}%</div></div><div class="flex gap-1.5">${!m.archived&&m.role==='parent'?`<button type="button" onclick="upgradeParentToMentor('${m.id}')" class="px-3 py-1.5 bg-accent_cyan text-white rounded-lg font-bold">Upgrade to Mentor</button>`:''}<button type="button" onclick="toggleMemberArchive('${m.id}',${!m.archived})" class="px-3 py-1.5 ${m.archived?'bg-emerald-600 text-white':'bg-amber-50 border text-amber-900'} rounded-lg font-bold">${m.archived?'Restore':'Archive'}</button></div></div>`;
+    }).join('');
+    let tot=0; document.getElementById('admin-all-attendance-list').innerHTML = state.students.filter(s=>!s.archived).map(m=>{const a=getAttendanceStats(m.id); tot+=a.allHit; return `<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(m.name)}</strong>: Wk ${a.weekPct}% / All ${a.allPct}%</div>`;}).join(''); document.getElementById('admin-attendance-total-badge').textContent=`${tot} check-ins`;
+    document.getElementById('admin-buy-list').innerHTML = state.buyRequests.map(r=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs"><span>${esc(r.itemName)} (${esc(r.status||'Pending')})</span><button type="button" onclick="updateBuyStatus('${r.id}','Received')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold">Check Off</button></div>`).join('');
     document.getElementById('admin-projects-list').innerHTML = state.projects.map(p=>`<span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold">${esc(p.name)}</span>`).join('');
     [['admin-email-relay-url','emailRelayUrl'],['assigned-email-subject','assignedSubject'],['assigned-email-body','assignedBody'],['stale-email-subject','staleSubject'],['stale-email-body','staleBody'],['deadline-email-subject','deadlineSubject'],['deadline-email-body','deadlineBody'],['mtg-end-student-subject','meetingEndStudentSubject'],['mtg-end-student-body','meetingEndStudentBody'],['mtg-end-mentor-subject','meetingEndMentorSubject'],['mtg-end-mentor-body','meetingEndMentorBody']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=emailSettings[k]||'';});
 }
@@ -526,6 +827,7 @@ window.openEditProfileModal = () => { document.getElementById('edit-prof-name').
 window.openForgotPasswordModal = () => { document.getElementById('forgot-pw-info').classList.add('hidden'); openModal('forgot-password-modal'); };
 function populateLogForm() { document.getElementById('log-project').innerHTML=state.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''); document.getElementById('log-date').value=document.getElementById('log-date').value||todayStr(); window.populateLogTasks(); }
 window.populateLogTasks = () => { document.getElementById('log-task-link').innerHTML=`<option value="">-- Optional --</option>`+state.tasks.filter(t=>!t.archived).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join(''); };
+window.setLogHoursPreset = (h) => { document.getElementById('log-hours').value = h; };
 
 document.getElementById('signup-subteam').innerHTML=SUBTEAMS.map(s=>`<option>${s}</option>`).join('');
 document.getElementById('recap-subteam').innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join('');
@@ -534,11 +836,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 
 document.getElementById('signin-form').addEventListener('submit',async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,document.getElementById('signin-email').value.trim(),document.getElementById('signin-password').value);}catch(err){const el=document.getElementById('auth-error');el.textContent=err.message;el.classList.remove('hidden');}});
 document.getElementById('signup-form').addEventListener('submit',async e=>{e.preventDefault();const role=document.querySelector('input[name="signup-role"]:checked').value,pw=document.getElementById('signup-password').value;if(pw!==document.getElementById('signup-password-confirm').value)return;try{const cred=await createUserWithEmailAndPassword(auth,document.getElementById('signup-email').value.trim(),pw);const subteams=role==='mentor'?Array.from(selectedMentorSubteams):[document.getElementById('signup-subteam').value];await setDoc(doc(db,'students',cred.user.uid),{id:cred.user.uid,name:document.getElementById('signup-name').value.trim(),email:cred.user.email,role,company:document.getElementById('signup-company').value.trim(),subteam:subteams[0],subteams,archived:false,createdAt:new Date().toISOString()});}catch(err){const el=document.getElementById('auth-error');el.textContent=err.message;el.classList.remove('hidden');}});
-document.getElementById('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('admin-unlock-error'),btn=document.getElementById('admin-unlock-submit'),code=(document.getElementById('admin-passcode-input').value||'').trim();if(!code)return;btn.disabled=true;try{const snap=await getDoc(doc(db,'settings','adminAuth'));const stored=snap.exists()?String(snap.data()?.passcodeHash||'').trim().toLowerCase():'';if(!stored){err.textContent='Configure settings/adminAuth.passcodeHash in Firestore first.';err.classList.remove('hidden');return;}if((await sha256Hex(code)).toLowerCase()!==stored){err.textContent='Incorrect passcode.';err.classList.remove('hidden');return;}isAdmin=true;syncNav();closeModal('admin-login-modal');switchTab('admin');showToast('Admin unlocked!');}catch(ex){err.textContent=ex.message;err.classList.remove('hidden');}finally{btn.disabled=false;}});
+document.getElementById('admin-login-form').addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('admin-unlock-error'),btn=document.getElementById('admin-unlock-submit'),code=(document.getElementById('admin-passcode-input').value||'').trim();if(!code)return;btn.disabled=true;try{const snap=await getDoc(doc(db,'settings','adminAuth'));const stored=snap.exists()?String(snap.data()?.passcodeHash||'').trim().replace(/^"+|"+$/g,'').toLowerCase():'';if(!stored){err.textContent='Configure settings/adminAuth.passcodeHash in Firestore first.';err.classList.remove('hidden');return;}if((await sha256Hex(code)).toLowerCase()!==stored){err.textContent='Incorrect passcode.';err.classList.remove('hidden');return;}isAdmin=true;syncNav();closeModal('admin-login-modal');switchTab('admin');showToast('Admin unlocked!');}catch(ex){err.textContent=ex.message;err.classList.remove('hidden');}finally{btn.disabled=false;}});
 document.getElementById('forgot-step1-form').addEventListener('submit',async e=>{e.preventDefault();await sendPasswordResetEmail(auth,document.getElementById('forgot-identifier').value.trim());const i=document.getElementById('forgot-pw-info');i.textContent='Reset link sent!';i.classList.remove('hidden');});
 document.getElementById('edit-profile-form').addEventListener('submit',async e=>{e.preventDefault();await updateDoc(doc(db,'students',currentUser.id),{name:document.getElementById('edit-prof-name').value.trim(),subteam:document.getElementById('edit-prof-subteam').value,company:document.getElementById('edit-prof-company').value.trim()});closeModal('edit-profile-modal');showToast('Saved!');});
 document.getElementById('task-form').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('task-id').value||gid('tsk'),ex=state.tasks.find(t=>t.id===id),assignees=Array.from(document.querySelectorAll('.task-cb:checked')).map(c=>c.value);const payload={...(ex||{}),id,title:document.getElementById('task-title').value.trim(),projectId:document.getElementById('task-project').value,subteam:document.getElementById('task-subteam').value,status:document.getElementById('task-status').value,deadline:document.getElementById('task-deadline').value,description:document.getElementById('task-desc').value.trim(),assignees,archived:!!ex?.archived,createdAt:ex?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};await setDoc(doc(db,'tasks',id),payload,{merge:true});if(assignees.length&&emailSettings.autoAssignEnabled)dispatchEmail(assignees.map(u=>state.students.find(s=>s.id===u)?.email),emailSettings.assignedSubject.replace('{{taskTitle}}',payload.title),emailSettings.assignedBody.replace('{{taskTitle}}',payload.title).replace('{{subteam}}',payload.subteam));closeModal('task-modal');showToast('Task saved!');});
-document.getElementById('meeting-form').addEventListener('submit',async e=>{e.preventDefault();if(!isLeadOrAdmin())return;const id=document.getElementById('meeting-id').value||gid('mtg'),ex=state.meetings.find(m=>m.id===id);await setDoc(doc(db,'meetings',id),{...(ex||{}),id,title:document.getElementById('meeting-title').value.trim(),date:document.getElementById('meeting-date').value,startTime:document.getElementById('meeting-start').value,endTime:document.getElementById('meeting-end').value,location:document.getElementById('meeting-location').value.trim(),subteam:document.getElementById('meeting-subteam').value,mentorNeeded:document.getElementById('meeting-mentor-needed').checked,attendees:ex?.attendees||[],signedUpMentors:ex?.signedUpMentors||[],updatedAt:new Date().toISOString()},{merge:true});closeModal('meeting-modal');showToast('Meeting saved!');});
+document.getElementById('meeting-form').addEventListener('submit',async e=>{e.preventDefault();if(!isLeadOrAdmin())return;const id=document.getElementById('meeting-id').value||gid('mtg'),ex=state.meetings.find(m=>m.id===id);await setDoc(doc(db,'meetings',id),{...(ex||{}),id,title:document.getElementById('meeting-title').value.trim(),date:document.getElementById('meeting-date').value,startTime:document.getElementById('meeting-start').value,endTime:document.getElementById('meeting-end').value,location:document.getElementById('meeting-location').value.trim(),subteam:document.getElementById('meeting-subteam').value,mentorNeeded:document.getElementById('meeting-mentor-needed').checked,status:ex?.status||'scheduled',attendees:ex?.attendees||[],signedUpMentors:ex?.signedUpMentors||[],updatedAt:new Date().toISOString()},{merge:true});closeModal('meeting-modal');showToast('Meeting saved!');});
 document.getElementById('announce-form').addEventListener('submit',async e=>{e.preventDefault();if(!isLeadOrAdmin())return;const id=gid('ann');await setDoc(doc(db,'announcements',id),{id,title:document.getElementById('ann-title').value.trim(),body:document.getElementById('ann-body').value.trim(),priority:document.getElementById('ann-urgent').checked?'urgent':'normal',createdBy:currentUser.id,createdByName:currentUser.name,createdAt:new Date().toISOString(),readBy:[currentUser.id]});closeModal('announce-modal');});
 document.getElementById('signup-event-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('sue'),slots=Array.from(document.querySelectorAll('.sue-slot-row')).map(r=>({id:gid('sl'),label:r.querySelector('.sue-label').value.trim(),quantity:Math.max(1,parseInt(r.querySelector('.sue-qty').value||'1',10)),claims:[]}));await setDoc(doc(db,'signUpEvents',id),{id,title:document.getElementById('sue-title').value.trim(),date:document.getElementById('sue-date').value,slots,createdById:currentUser.id,createdByName:currentUser.name,archived:false,createdAt:new Date().toISOString()});closeModal('signup-event-modal');});
 document.getElementById('calendar-event-form').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('cal-event-id').value||gid('cal');await setDoc(doc(db,'calendarEvents',id),{id,title:document.getElementById('cal-event-title').value.trim(),date:document.getElementById('cal-event-date').value,category:document.getElementById('cal-event-category').value},{merge:true});closeModal('calendar-event-modal');});
@@ -548,7 +850,7 @@ document.getElementById('quote-form').addEventListener('submit',async e=>{e.prev
 document.getElementById('lead-resource-form').addEventListener('submit',async e=>{e.preventDefault();const url=safeUrl(document.getElementById('lead-res-url').value.trim());if(!url)return;const id=gid('lr');await setDoc(doc(db,'leadResources',id),{id,title:document.getElementById('lead-res-title').value.trim(),url,subteam:document.getElementById('lead-res-subteam').value,kind:document.getElementById('lead-res-kind').value,note:document.getElementById('lead-res-note').value.trim(),createdById:currentUser.id,createdAt:new Date().toISOString()});e.target.reset();});
 document.getElementById('log-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('log');await setDoc(doc(db,'logs',id),{id,studentId:currentUser.id,studentName:currentUser.name,subteam:currentUser.subteam||SUBTEAMS[0],projectId:document.getElementById('log-project').value,taskId:document.getElementById('log-task-link').value,date:document.getElementById('log-date').value,hours:Number(document.getElementById('log-hours').value),description:document.getElementById('log-task').value.trim(),blockers:document.getElementById('log-blockers').value.trim(),createdAt:new Date().toISOString()});e.target.reset();switchTab('dashboard');});
 document.getElementById('admin-add-project-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('proj');await setDoc(doc(db,'projects',id),{id,name:document.getElementById('admin-new-project-name').value.trim()});e.target.reset();});
-document.getElementById('admin-add-lead-spot-form').addEventListener('submit',async e=>{e.preventDefault();const n=document.getElementById('admin-new-lead-spot').value.trim();if(!n)return;await setDoc(doc(db,'settings','subteamLeads'),{[n]:''},{merge:true});e.target.reset();});
+document.getElementById('admin-add-lead-spot-form').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin)return showToast('Unlock Admin first','error');const inp=document.getElementById('admin-new-lead-spot'),n=(inp.value||'').trim();if(!n)return;if(SUBTEAMS.includes(n)||Object.prototype.hasOwnProperty.call(state.subteamLeads||{},n))return showToast(`"${n}" already exists`,'error');try{await setDoc(doc(db,'settings','subteamLeads'),{[n]:''},{merge:true});state.subteamLeads={...(state.subteamLeads||{}),[n]:''};inp.value='';syncNav();renderAdmin();showToast(`Added "${n}"!`);}catch(err){showMessage('Add Lead Spot Failed',`${err.code||''} ${err.message}`);}});
 </script>
 </body>
 </html>
