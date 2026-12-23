@@ -374,43 +374,43 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         <div class="flex justify-between items-center"><h3 class="text-lg font-black">End Scheduled Meeting &amp; Edit Emails</h3><button type="button" onclick="closeModal('end-meeting-modal')"><i class="fa-solid fa-xmark"></i></button></div>
         <form id="end-meeting-form" class="space-y-3">
             <input type="hidden" id="end-meeting-id">
-            <p id="end-meeting-summary" class="text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border"></p>
+<div id="calendar-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+        <div class="flex justify-between items-center">
+            <h3 class="text-lg font-black">Calendar Event</h3>
+            <button type="button" onclick="closeModal('calendar-event-modal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="calendar-event-form" class="space-y-3">
+            <input type="hidden" id="cal-event-id">
             <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">Actual Meeting Duration</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <select id="end-meeting-duration-preset" onchange="syncMeetingDurationPreset()" class="px-3 py-2 border rounded-xl text-sm bg-white">
-                        <option value="0.5">30 min (0.5 hr)</option>
-                        <option value="1">1 hour (1.0 hr)</option>
-                        <option value="1.5">1.5 hours</option>
-                        <option value="2" selected>2 hours</option>
-                        <option value="2.5">2.5 hours</option>
-                        <option value="3">3 hours</option>
-                        <option value="custom">Custom...</option>
-                    </select>
-                    <input type="number" id="end-meeting-duration-hours" step="0.25" min="0.25" max="24" value="2" oninput="refreshEndMeetingEmailDrafts()" required class="px-3 py-2 border rounded-xl text-sm">
+                <label for="cal-event-title" class="block text-xs font-bold text-gray-600 mb-1">Event Title</label>
+                <input id="cal-event-title" required placeholder="e.g., Shop Workday, Competition Prep" class="w-full px-3 py-2 border rounded-xl text-sm">
+            </div>
+            <div>
+                <label for="cal-event-date" class="block text-xs font-bold text-gray-600 mb-1">Date</label>
+                <input type="date" id="cal-event-date" required class="w-full px-3 py-2 border rounded-xl text-sm">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="cal-event-start" class="block text-xs font-bold text-gray-600 mb-1">Start Time</label>
+                    <input type="time" id="cal-event-start" class="w-full px-3 py-2 border rounded-xl text-sm">
+                </div>
+                <div>
+                    <label for="cal-event-end" class="block text-xs font-bold text-gray-600 mb-1">End Time</label>
+                    <input type="time" id="cal-event-end" class="w-full px-3 py-2 border rounded-xl text-sm">
                 </div>
             </div>
-            <textarea id="end-meeting-notes" rows="2" oninput="refreshEndMeetingEmailDrafts()" placeholder="Quick recap note for attendees (optional)" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
-            <div class="border rounded-xl p-3.5 bg-gray-50 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <span class="text-xs font-black text-primary"><i class="fa-solid fa-envelope-open-text mr-1 text-accent_orange"></i>Customize Email Before Sending</span>
-                    <button type="button" onclick="refreshEndMeetingEmailDrafts(true)" class="text-[11px] font-bold text-primary hover:underline">Reset to Template</button>
-                </div>
-                <div class="space-y-1.5">
-                    <label class="block text-[11px] font-extrabold text-orange-800 uppercase">Students Email (Attendees Only)</label>
-                    <input id="end-meeting-student-subject" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white font-semibold">
-                    <textarea id="end-meeting-student-body" rows="3" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white"></textarea>
-                </div>
-                <div class="space-y-1.5 pt-2 border-t">
-                    <label class="block text-[11px] font-extrabold text-cyan-800 uppercase">Mentors Email (Signed-Up / Present)</label>
-                    <input id="end-meeting-mentor-subject" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white font-semibold">
-                    <textarea id="end-meeting-mentor-body" rows="3" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white"></textarea>
-                </div>
-                <p class="text-[10px] text-gray-500">Sender: <strong>slipstreamfrc@gmail.com</strong> &bull; Site link appended automatically if omitted.</p>
+            <div>
+                <label for="cal-event-location" class="block text-xs font-bold text-gray-600 mb-1">Location</label>
+                <input id="cal-event-location" placeholder="e.g., Shop Bay A, Room 204" class="w-full px-3 py-2 border rounded-xl text-sm">
             </div>
-            <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeModal('end-meeting-modal')" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button>
-                <button type="submit" class="px-4 py-2 bg-accent_orange text-white rounded-xl text-xs font-bold">End &amp; Send Emails</button>
+            <div>
+                <label for="cal-event-category" class="block text-xs font-bold text-gray-600 mb-1">Category</label>
+                <select id="cal-event-category" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>Build Day</option><option>Meeting</option><option>Competition</option><option>Deadline</option><option>Outreach</option></select>
+            </div>
+            <div class="flex justify-between pt-1">
+                <button type="button" id="cal-event-delete-btn" onclick="deleteCurrentCalendarEvent()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button>
+                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button>
             </div>
         </form>
     </div>
@@ -818,9 +818,38 @@ window.toggleArchSignUp = async id => { const ev=state.signUpEvents.find(x=>x.id
 window.claimSignUp = async (evId,slId,note) => { const ev=state.signUpEvents.find(x=>x.id===evId),sl=ev?.slots?.find(x=>x.id===slId); if(!sl) return; sl.claims=sl.claims||[]; if(sl.claims.some(c=>c.userId===currentUser.id)) sl.claims=sl.claims.filter(c=>c.userId!==currentUser.id); else sl.claims.push({userId:currentUser.id,name:currentUser.name,note}); await setDoc(doc(db,'signUpEvents',evId),ev,{merge:true}); };
 
 window.changeCalendarMonth = d => { calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+d,1); renderCalendar(); };
-window.openCalendarEventModal = (id=null) => { const ex=id?state.calendarEvents.find(e=>e.id===id):null; document.getElementById('cal-event-id').value=ex?.id||''; document.getElementById('cal-event-title').value=ex?.title||''; document.getElementById('cal-event-date').value=ex?.date||todayStr(); document.getElementById('cal-event-delete-btn').classList.toggle('hidden',!ex); openModal('calendar-event-modal'); };
+window.openCalendarEventModal = (id=null) => {
+    const ex=id?state.calendarEvents.find(e=>e.id===id):null;
+    document.getElementById('cal-event-id').value=ex?.id||'';
+    document.getElementById('cal-event-title').value=ex?.title||'';
+    document.getElementById('cal-event-date').value=ex?.date||todayStr();
+    document.getElementById('cal-event-start').value=ex?.startTime||'';
+    document.getElementById('cal-event-end').value=ex?.endTime||'';
+    document.getElementById('cal-event-location').value=ex?.location||'';
+    document.getElementById('cal-event-category').value=ex?.category||'Build Day';
+    document.getElementById('cal-event-delete-btn').classList.toggle('hidden',!ex);
+    openModal('calendar-event-modal');
+};
 window.deleteCurrentCalendarEvent = async () => { await deleteDoc(doc(db,'calendarEvents',document.getElementById('cal-event-id').value)); closeModal('calendar-event-modal'); };
-function renderCalendar() { const y=calCursor.getFullYear(),mo=calCursor.getMonth(); document.getElementById('calendar-month-label').textContent=calCursor.toLocaleString('en-US',{month:'long',year:'numeric'}); const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate(); let html=''; for(let i=0;i<first;i++) html+=`<div class="min-h-[70px] bg-gray-50 rounded-xl"></div>`; for(let d=1;d<=days;d++){const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const pills=[...state.meetings.filter(m=>m.date===ds).map(m=>`<div class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold truncate">${esc(m.title)}</div>`),...state.calendarEvents.filter(e=>e.date===ds).map(e=>`<div onclick="openCalendarEventModal('${e.id}')" class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold truncate cursor-pointer">${esc(e.title)}</div>`)].join(''); html+=`<div class="min-h-[70px] p-1.5 border rounded-xl bg-white"><div class="text-[11px] font-extrabold">${d}</div>${pills}</div>`;} document.getElementById('calendar-grid').innerHTML=html; }
+function renderCalendar() {
+    const y=calCursor.getFullYear(),mo=calCursor.getMonth();
+    document.getElementById('calendar-month-label').textContent=calCursor.toLocaleString('en-US',{month:'long',year:'numeric'});
+    const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();
+    let html='';
+    for(let i=0;i<first;i++) html+=`<div class="min-h-[70px] bg-gray-50 rounded-xl"></div>`;
+    for(let d=1;d<=days;d++){
+        const ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const pills=[
+            ...state.meetings.filter(m=>m.date===ds).map(m=>`<div class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold truncate" title="${esc(m.title)} ${esc(m.startTime||'')}${m.location?' @ '+esc(m.location):''}">${esc(m.title)}</div>`),
+            ...state.calendarEvents.filter(e=>e.date===ds).map(e=>{
+                const meta=[e.startTime?(e.endTime?`${e.startTime}–${e.endTime}`:e.startTime):'',e.location||''].filter(Boolean).join(' @ ');
+                return `<div onclick="openCalendarEventModal('${e.id}')" class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] font-bold truncate cursor-pointer" title="${esc(e.title)}${meta?' • '+esc(meta):''}">${esc(e.title)}${e.startTime?` <span class="font-normal">(${esc(e.startTime)})</span>`:''}</div>`;
+            })
+        ].join('');
+        html+=`<div class="min-h-[70px] p-1.5 border rounded-xl bg-white space-y-1"><div class="text-[11px] font-extrabold">${d}</div>${pills}</div>`;
+    }
+    document.getElementById('calendar-grid').innerHTML=html;
+}
 
 window.updateBuyRequestStatus = async (reqId, nextStatus, reviewNote = '') => {
     if (!isAdmin) return showToast('Only Admin can update buy request status', 'error');
@@ -832,19 +861,20 @@ window.deleteItemDoc = (col, id) => deleteDoc(doc(db,col,id));
 window.renderBuyRequests = () => {
     const s=document.getElementById('buyreq-subteam'); if(s&&!s.options.length) s.innerHTML=SUBTEAMS.map(x=>`<option>${x}</option>`).join('');
     const f=document.getElementById('buyreq-status-filter')?.value||'all';
-    document.getElementById('buyreq-list').innerHTML=state.buyRequests.filter(r=>f==='all'||(r.status||'Pending')===f).map(r=>{
-        const st=r.status||'Pending', tot=(Number(r.quantity||1)*Number(r.unitCost||0)).toFixed(2), canDel=isAdmin||r.requestedById===currentUser.id;
-        const badgeCls=st==='Approved'?'bg-emerald-100 text-emerald-800':st==='Ordered'?'bg-blue-100 text-blue-800':st==='Received'?'bg-cyan-100 text-cyan-900':st==='Denied'?'bg-red-100 text-red-800':'bg-amber-100 text-amber-900';
-        return `<div class="p-3.5 rounded-xl border bg-gray-50 space-y-2"><div class="flex flex-wrap justify-between items-start gap-2"><div><div class="text-xs font-black">${esc(r.itemName)} (x${r.quantity||1}) • $${tot} <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] ${badgeCls}">${esc(st)}</span></div><div class="text-[11px] text-gray-500">${esc(r.subteam)} • Requested by ${esc(r.requestedByName||'Member')}${r.reviewedByName?` • Reviewed by ${esc(r.reviewedByName)}`:''}</div>${r.reviewNote?`<div class="text-[11px] text-primary font-semibold mt-0.5">Note: ${esc(r.reviewNote)}</div>`:''}</div>${canDel?`<button type="button" onclick="deleteItemDoc('buyRequests','${r.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`:''}</div>${isAdmin?`<div class="flex flex-wrap gap-1.5 pt-1 border-t"><input id="br-note-${r.id}" placeholder="Optional review note..." value="${esc(r.reviewNote||'')}" class="flex-1 min-w-[140px] px-2 py-1 border rounded-lg text-xs bg-white"><button type="button" onclick="updateBuyRequestStatus('${r.id}','Approved',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold">Approve</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Ordered',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-primary text-white rounded-lg text-[11px] font-bold">Ordered</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Received',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-accent_cyan text-white rounded-lg text-[11px] font-bold">Received</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Denied',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-red-600 text-white rounded-lg text-[11px] font-bold">Deny</button></div>`:`<div class="text-[10px] font-bold text-gray-400 uppercase"><i class="fa-solid fa-lock mr-1"></i>Approval: Admin only</div>`}</div>`;
-    }).join('') || `<p class="text-xs text-gray-400 italic">No buy requests yet.</p>`;
-};
-window.exportBuyRequestsCsv = mode => { const rows=[['Item','Qty','Cost','Subteam','Status','By','ReviewedBy','Note','Reason'],...state.buyRequests.map(r=>[r.itemName,r.quantity,r.unitCost,r.subteam,r.status,r.requestedByName,r.reviewedByName||'',r.reviewNote||'',r.reason])]; if(mode==='copy') return copyText(rows.map(r=>r.join(',')).join('\n'),'Copied!'); downloadCsv(`slipstream_buy_${todayStr()}.csv`,rows); };
-
-window.generateRecap = () => { const tf=document.getElementById('recap-timeframe')?.value||'week',sub=document.getElementById('recap-subteam')?.value||'all',cut=tf==='today'?todayStr():tf==='week'?daysAgoStr(7):tf==='month'?daysAgoStr(31):''; document.getElementById('recap-content').innerHTML=state.logs.filter(l=>(!cut||l.date>=cut)&&(sub==='all'||l.subteam===sub)).map(l=>`<div class="bg-white rounded-2xl border p-4 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong> • ${esc(l.description)}</span><span class="font-bold text-accent_orange">${Number(l.hours||0).toFixed(2)}h</span></div>`).join('') || `<p class="text-xs text-gray-400 italic">No logs in this timeframe.</p>`; };
-window.copyRecapSummary = () => copyText(document.getElementById('recap-content').innerText,'Recap copied!');
-
-window.renderQuotesWall = () => { document.getElementById('quotes-count-badge').textContent=`${state.quotes.length} quotes`; document.getElementById('quotes-list').innerHTML=state.quotes.map(q=>{const likes=q.likes||[],liked=likes.includes(currentUser.id),canDel=isAdmin||q.submittedById===currentUser.id; return `<div class="bg-white rounded-2xl border p-4 space-y-2"><p class="text-sm font-bold">&ldquo;${esc(q.text)}&rdquo;</p><p class="text-xs font-extrabold text-primary">&mdash; ${esc(q.speaker)}</p><div class="flex justify-between text-[11px]"><button type="button" onclick="toggleQuoteLike('${q.id}',${liked})" class="font-bold">${likes.length} ♥</button>${canDel?`<button type="button" onclick="deleteItemDoc('quotes','${q.id}')" class="text-red-600 font-bold">Delete</button>`:''}</div></div>`;}).join('') || `<p class="text-xs text-gray-400 italic">No quotes yet.</p>`; };
-window.toggleQuoteLike = (id,liked) => updateDoc(doc(db,'quotes',id),{likes:liked?arrayRemove(currentUser.id):arrayUnion(currentUser.id)});
+document.getElementById('calendar-event-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const id=document.getElementById('cal-event-id').value||gid('cal');
+    await setDoc(doc(db,'calendarEvents',id),{
+        id,
+        title:document.getElementById('cal-event-title').value.trim(),
+        date:document.getElementById('cal-event-date').value,
+        startTime:document.getElementById('cal-event-start').value,
+        endTime:document.getElementById('cal-event-end').value,
+        location:document.getElementById('cal-event-location').value.trim(),
+        category:document.getElementById('cal-event-category').value
+    },{merge:true});
+    closeModal('calendar-event-modal');
+});
 
 window.renderLeadsDashboard = () => { const s=document.getElementById('lead-res-subteam'); if(s&&!s.options.length) s.innerHTML=`<option>All Subteams</option>`+SUBTEAMS.map(x=>`<option>${x}</option>`).join(''); document.getElementById('lead-submissions-count').textContent=state.taskSubmissions.length; document.getElementById('lead-task-submissions-list').innerHTML=state.taskSubmissions.map(x=>`<div class="p-3 bg-gray-50 border rounded-xl text-xs"><strong>${esc(x.taskTitle)}</strong> <span class="text-primary font-bold">[${esc(x.deliverableType||'Deliverable')}]</span> by ${esc(x.submittedByName)} — ${esc(x.note||'')} ${x.url?`<a href="${esc(x.url)}" target="_blank" class="text-primary underline">Link</a>`:''}</div>`).join('') || `<p class="text-xs text-gray-400 italic">No submissions yet.</p>`; const q=(document.getElementById('lead-res-search')?.value||'').toLowerCase(); document.getElementById('lead-resources-list').innerHTML=state.leadResources.filter(r=>!q||(r.title||'').toLowerCase().includes(q)).map(r=>`<div class="p-3 bg-gray-50 border rounded-xl flex justify-between text-xs"><a href="${esc(safeUrl(r.url))}" target="_blank" class="font-bold text-primary underline">${esc(r.title)}</a><span>${esc(r.subteam)}</span></div>`).join(''); document.getElementById('lead-tasks-list').innerHTML=state.tasks.filter(t=>!t.archived&&t.status!=='done').map(t=>`<div onclick="openTaskModal('${t.id}')" class="p-2.5 bg-gray-50 border rounded-xl text-xs font-bold cursor-pointer">${esc(t.title)}</div>`).join(''); };
 
