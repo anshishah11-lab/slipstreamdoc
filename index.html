@@ -249,7 +249,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         </section>
 
         <section id="view-buyrequests" class="tab-content space-y-5">
-            <div class="flex flex-wrap justify-between items-center gap-2"><h1 class="text-2xl font-black">Material Buy Requests</h1><div class="flex gap-2"><select id="buyreq-status-filter" onchange="renderBuyRequests()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"><option value="all">All</option><option>Pending</option><option>Approved</option><option>Ordered</option><option>Received</option><option>Denied</option></select><button type="button" onclick="exportBuyRequestsCsv('copy')" class="px-3 py-2 bg-white border rounded-xl text-xs font-bold text-primary">Copy CSV</button><button type="button" onclick="exportBuyRequestsCsv('download')" class="px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">Download CSV</button></div></div>
+            <div class="flex flex-wrap justify-between items-center gap-2"><h1 class="text-2xl font-black">Material Buy Requests</h1><div class="flex gap-2"><select id="buyreq-status-filter" onchange="renderBuyRequests()" class="px-3 py-2 border rounded-xl bg-white text-xs font-semibold"><option value="all">All</option><option>Pending</option><option>Approved</option><option>Ordered</option><option>Received</option><option>Denied</option></select><button type="button" id="buyreq-copy-csv-btn" onclick="exportBuyRequestsCsv('copy')" class="hidden px-3 py-2 bg-white border rounded-xl text-xs font-bold text-primary">Copy CSV</button><button type="button" id="buyreq-download-csv-btn" onclick="exportBuyRequestsCsv('download')" class="hidden px-3 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">Download CSV</button></div></div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <form id="buyreq-form" class="bg-white rounded-2xl border p-5 space-y-3 h-fit"><input id="buyreq-item" required placeholder="Item Name" class="w-full px-3 py-2 border rounded-xl text-sm"><div class="grid grid-cols-2 gap-2"><input type="number" id="buyreq-qty" min="1" value="1" class="px-3 py-2 border rounded-xl text-sm"><input type="number" id="buyreq-cost" step="0.01" placeholder="Unit $" class="px-3 py-2 border rounded-xl text-sm"></div><select id="buyreq-subteam" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"></select><input id="buyreq-vendor" placeholder="Vendor Link" class="w-full px-3 py-2 border rounded-xl text-sm"><textarea id="buyreq-reason" rows="2" required placeholder="Reason" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-xs">Submit Request</button></form>
                 <div id="buyreq-list" class="lg:col-span-2 bg-white rounded-2xl border p-5 space-y-2.5"></div>
@@ -257,7 +257,7 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         </section>
 
         <section id="view-recaps" class="tab-content space-y-5">
-            <div class="flex flex-wrap justify-between items-center gap-2"><h1 class="text-2xl font-black">Subteam Recaps</h1><div class="flex gap-2"><select id="recap-timeframe" onchange="generateRecap()" class="px-3 py-2 border rounded-xl bg-white text-xs font-bold"><option value="today">Today</option><option value="week" selected>Past 7 Days</option><option value="month">This Month</option><option value="all">All Time</option></select><select id="recap-subteam" onchange="generateRecap()" class="px-3 py-2 border rounded-xl bg-white text-xs font-bold"></select><button type="button" onclick="copyRecapSummary()" class="px-3.5 py-2 bg-primary text-white rounded-xl text-xs font-bold">Copy Summary</button></div></div>
+            <div class="flex flex-wrap justify-between items-center gap-2"><h1 class="text-2xl font-black">Subteam Recaps</h1><div class="flex gap-2"><select id="recap-timeframe" onchange="generateRecap()" class="px-3 py-2 border rounded-xl bg-white text-xs font-bold"><option value="today">Today</option><option value="week" selected>Past 7 Days</option><option value="month">This Month</option><option value="all">All Time</option></select><select id="recap-subteam" onchange="generateRecap()" class="px-3 py-2 border rounded-xl bg-white text-xs font-bold"></select><button type="button" id="recap-copy-btn" onclick="copyRecapSummary()" class="hidden px-3.5 py-2 bg-primary text-white rounded-xl text-xs font-bold">Copy Summary</button></div></div>
             <div id="recap-content" class="space-y-2.5"></div>
         </section>
 
@@ -374,6 +374,51 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
         <div class="flex justify-between items-center"><h3 class="text-lg font-black">End Scheduled Meeting &amp; Edit Emails</h3><button type="button" onclick="closeModal('end-meeting-modal')"><i class="fa-solid fa-xmark"></i></button></div>
         <form id="end-meeting-form" class="space-y-3">
             <input type="hidden" id="end-meeting-id">
+            <p id="end-meeting-summary" class="text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border"></p>
+            <div>
+                <label for="end-meeting-duration-preset" class="block text-xs font-bold text-gray-600 mb-1">Actual Meeting Duration</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="end-meeting-duration-preset" onchange="syncMeetingDurationPreset()" class="px-3 py-2 border rounded-xl text-sm bg-white">
+                        <option value="0.5">30 min (0.5 hr)</option>
+                        <option value="1">1 hour (1.0 hr)</option>
+                        <option value="1.5">1.5 hours</option>
+                        <option value="2" selected>2 hours</option>
+                        <option value="2.5">2.5 hours</option>
+                        <option value="3">3 hours</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <input type="number" id="end-meeting-duration-hours" step="0.25" min="0.25" max="24" value="2" oninput="refreshEndMeetingEmailDrafts()" required class="px-3 py-2 border rounded-xl text-sm">
+                </div>
+            </div>
+            <div>
+                <label for="end-meeting-notes" class="block text-xs font-bold text-gray-600 mb-1">Quick Recap Note (Optional)</label>
+                <textarea id="end-meeting-notes" rows="2" oninput="refreshEndMeetingEmailDrafts()" placeholder="Quick recap note for attendees (optional)" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+            </div>
+            <div class="border rounded-xl p-3.5 bg-gray-50 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <span class="text-xs font-black text-primary"><i class="fa-solid fa-envelope-open-text mr-1 text-accent_orange"></i>Customize Email Before Sending</span>
+                    <button type="button" onclick="refreshEndMeetingEmailDrafts(true)" class="text-[11px] font-bold text-primary hover:underline">Reset to Template</button>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="end-meeting-student-subject" class="block text-[11px] font-extrabold text-orange-800 uppercase">Students Email (Attendees Only)</label>
+                    <input id="end-meeting-student-subject" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white font-semibold">
+                    <textarea id="end-meeting-student-body" rows="3" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white"></textarea>
+                </div>
+                <div class="space-y-1.5 pt-2 border-t">
+                    <label for="end-meeting-mentor-subject" class="block text-[11px] font-extrabold text-cyan-800 uppercase">Mentors Email (Signed-Up / Present)</label>
+                    <input id="end-meeting-mentor-subject" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white font-semibold">
+                    <textarea id="end-meeting-mentor-body" rows="3" class="w-full px-3 py-1.5 border rounded-lg text-xs bg-white"></textarea>
+                </div>
+                <p class="text-[10px] text-gray-500">Sender: <strong>slipstreamfrc@gmail.com</strong> &bull; Site link appended automatically if omitted.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('end-meeting-modal')" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-accent_orange text-white rounded-xl text-xs font-bold">End &amp; Send Emails</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div id="calendar-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
         <div class="flex justify-between items-center">
@@ -428,7 +473,13 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
             <div class="grid grid-cols-2 gap-2"><select id="task-status" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option></select><input type="date" id="task-deadline" class="px-3 py-2 border rounded-xl text-sm"></div>
             <textarea id="task-desc" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
             <div id="task-assignees-box" class="flex flex-wrap gap-1.5 p-2 bg-gray-50 border rounded-xl"></div>
-            <div class="flex justify-between"><div id="task-edit-actions" class="hidden flex gap-2"><button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button><button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button></div><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button></div>
+            <div id="task-form-footer" class="flex justify-between items-center gap-2 pt-2 border-t">
+                <div id="task-edit-actions" class="hidden items-center gap-2">
+                    <button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button>
+                    <button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button>
+                </div>
+                <button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button>
+            </div>
         </form>
         <div id="task-submission-wrap" class="hidden pt-4 border-t space-y-2.5 bg-cyan-50/50 p-3.5 rounded-xl border border-cyan-200">
             <div class="flex items-center justify-between">
@@ -451,7 +502,6 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
 <div id="attendance-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 id="att-modal-title" class="text-lg font-black">Attendance</h3><button type="button" onclick="closeModal('attendance-modal')"><i class="fa-solid fa-xmark"></i></button></div><div id="att-modal-list" class="space-y-2 max-h-80 overflow-y-auto"></div><button type="button" onclick="closeModal('attendance-modal')" class="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold">Done</button></div></div>
 <div id="announce-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Announcement</h3><button type="button" onclick="closeModal('announce-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="announce-form" class="space-y-3"><input id="ann-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><textarea id="ann-body" rows="3" required class="w-full px-3 py-2 border rounded-xl text-sm"></textarea><label class="flex items-center gap-2 text-xs font-bold text-red-700"><input type="checkbox" id="ann-urgent">Urgent</label><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Publish</button></form></div></div>
 <div id="signup-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Sign-Up Event</h3><button type="button" onclick="closeModal('signup-event-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="signup-event-form" class="space-y-3"><input id="sue-title" required placeholder="Title" class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="sue-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><button type="button" onclick="addSignUpSlotRow()" class="text-xs font-bold text-emerald-700">+ Add Slot</button><div id="sue-slots-container" class="space-y-2"></div><button type="submit" class="w-full py-2.5 bg-primary text-white font-bold rounded-xl text-sm">Publish</button></form></div></div>
-<div id="calendar-event-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><div class="flex justify-between"><h3 class="text-lg font-black">Event</h3><button type="button" onclick="closeModal('calendar-event-modal')"><i class="fa-solid fa-xmark"></i></button></div><form id="calendar-event-form" class="space-y-3"><input type="hidden" id="cal-event-id"><input id="cal-event-title" required class="w-full px-3 py-2 border rounded-xl text-sm"><input type="date" id="cal-event-date" required class="w-full px-3 py-2 border rounded-xl text-sm"><select id="cal-event-category" class="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>Build Day</option><option>Meeting</option><option>Competition</option><option>Deadline</option><option>Outreach</option></select><div class="flex justify-between"><button type="button" id="cal-event-delete-btn" onclick="deleteCurrentCalendarEvent()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button><button type="submit" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold ml-auto">Save</button></div></form></div></div>
 <div id="message-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><h3 id="message-modal-title" class="text-lg font-black">Notice</h3><div id="message-modal-body" class="text-sm text-gray-600"></div><div class="flex justify-end"><button type="button" onclick="closeModal('message-modal')" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">OK</button></div></div></div>
 <div id="confirm-modal" class="app-modal fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"><div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-3"><h3 id="confirm-modal-title" class="text-lg font-black">Confirm</h3><p id="confirm-modal-body" class="text-sm text-gray-600"></p><div class="flex justify-end gap-2"><button type="button" id="confirm-modal-cancel" class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold">Cancel</button><button type="button" id="confirm-modal-ok" class="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold">Confirm</button></div></div></div>
 <div id="toast-container" class="fixed bottom-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
@@ -589,6 +639,9 @@ function syncNav() {
     ['nav-admin-login-btn','mobile-nav-admin-login-btn'].forEach(id=>document.getElementById(id)?.classList.toggle('hidden',isAdmin));
     document.getElementById('announce-new-btn')?.classList.toggle('hidden',!canLead);
     document.getElementById('meetings-create-btn')?.classList.toggle('hidden',!canLead);
+    document.getElementById('buyreq-copy-csv-btn')?.classList.toggle('hidden',!isAdmin);
+    document.getElementById('buyreq-download-csv-btn')?.classList.toggle('hidden',!isAdmin);
+    document.getElementById('recap-copy-btn')?.classList.toggle('hidden',!canLead);
     if (currentUser) document.getElementById('nav-user-name').textContent = currentUser.name || 'Member';
 }
 
@@ -662,9 +715,23 @@ window.openDashboardSubmissionPortal = () => {
 window.renderKanban = () => {
     const f = document.getElementById('kanban-subteam-filter'); if(f&&f.options.length<=1) f.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join('');
     const sub = f?.value||'all'; document.getElementById('archived-tasks-count').textContent = state.tasks.filter(t=>t.archived).length;
-    ['todo','in_progress','needs_review','blocked','done'].forEach(st=>{const items=state.tasks.filter(t=>!t.archived&&(t.status||'todo')===st&&(sub==='all'||t.subteam===sub)); document.getElementById(`kanban-count-${st}`).textContent=items.length; document.getElementById(`kanban-col-${st}`).innerHTML=items.map(t=>`<div draggable="true" ondragstart="draggedTaskId='${t.id}'" onclick="openTaskModal('${t.id}')" class="task-card bg-white rounded-xl p-3 border shadow-sm"><div class="text-xs font-extrabold">${esc(t.title)}</div><div class="text-[10px] text-primary font-bold">${esc(t.subteam||'')}</div></div>`).join('');});
+    ['todo','in_progress','needs_review','blocked','done'].forEach(st=>{const items=state.tasks.filter(t=>!t.archived&&(t.status||'todo')===st&&(sub==='all'||t.subteam===sub)); document.getElementById(`kanban-count-${st}`).textContent=items.length; document.getElementById(`kanban-col-${st}`).innerHTML=items.map(t=>`<div draggable="true" ondragstart="handleTaskDragStart(event,'${t.id}')" onclick="openTaskModal('${t.id}')" class="task-card bg-white rounded-xl p-3 border shadow-sm hover:border-primary"><div class="text-xs font-extrabold">${esc(t.title)}</div><div class="text-[10px] text-primary font-bold mt-1">${esc(t.subteam||'')}</div></div>`).join('') || `<p class="text-[11px] text-gray-400 italic text-center py-4">Empty</p>`;});
 };
-window.handleTaskDrop = async (e,st) => { e.preventDefault(); e.currentTarget.classList.remove('drag-over'); const t=state.tasks.find(x=>x.id===draggedTaskId); draggedTaskId=null; if(!t||t.status===st) return; t.status=st; t.updatedAt=new Date().toISOString(); await setDoc(doc(db,'tasks',t.id),t,{merge:true}); };
+window.handleTaskDragStart = (e, id) => {
+    draggedTaskId = id;
+    try { e.dataTransfer.setData('text/plain', id); } catch {}
+};
+window.handleTaskDrop = async (e,st) => {
+    e.preventDefault();
+    e.currentTarget.classList.remove('drag-over');
+    const id = draggedTaskId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+    const t = state.tasks.find(x => x.id === id);
+    draggedTaskId = null;
+    if(!t||t.status===st) return;
+    t.status=st; t.updatedAt=new Date().toISOString();
+    renderKanban();
+    await setDoc(doc(db,'tasks',t.id),t,{merge:true});
+};
 window.openTaskModal = (id=null) => {
     const ex=id?state.tasks.find(x=>x.id===id):null;
     document.getElementById('task-modal-title').textContent=ex?'Edit Task':'New Task';
@@ -675,7 +742,11 @@ window.openTaskModal = (id=null) => {
     document.getElementById('task-desc').value=ex?.description||'';
     const set=new Set(ex?.assignees||[]);
     document.getElementById('task-assignees-box').innerHTML=state.students.filter(s=>!s.archived).map(u=>`<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id)?'checked':''}>${esc(u.name)}</label>`).join('');
-    document.getElementById('task-edit-actions').classList.toggle('hidden',!ex);
+    const editActions = document.getElementById('task-edit-actions');
+    if (editActions) {
+        editActions.classList.toggle('hidden', !ex);
+        editActions.classList.toggle('flex', Boolean(ex));
+    }
     document.getElementById('task-delete-btn').classList.toggle('hidden',!ex||!isAdmin);
     document.getElementById('task-submission-wrap').classList.toggle('hidden', !ex);
     if (ex) {
@@ -806,10 +877,6 @@ window.leadSetAttStatus = async (mid,uid,status) => {
     }
     window.openAttendanceModal(mid);
 };
-window.toggleMentorReq = async id => { const m=state.meetings.find(x=>x.id===id); if(m) await updateDoc(doc(db,'meetings',id),{mentorNeeded:!m.mentorNeeded}); };
-window.toggleMentorSignUp = async id => { const m=state.meetings.find(x=>x.id===id); if(!m) return; const arr=[...(m.signedUpMentors||[])], idx=arr.findIndex(x=>x.id===currentUser.id); if(idx>=0) arr.splice(idx,1); else arr.push({id:currentUser.id,name:currentUser.name}); await updateDoc(doc(db,'meetings',id),{signedUpMentors:arr}); };
-window.openAttendanceModal = mid => { if(!isLeadOrAdmin()) return; const m=state.meetings.find(x=>x.id===mid); if(!m) return; document.getElementById('att-modal-title').textContent=`Attendance: ${m.title}`; document.getElementById('att-modal-list').innerHTML=state.students.filter(s=>!s.archived).map(u=>{const st=getAttendanceStats(u.id); return `<label class="flex justify-between p-2.5 bg-gray-50 border rounded-xl text-xs font-bold"><span>${esc(u.name)} (Wk ${st.weekPct}% / All ${st.allPct}%)</span><input type="checkbox" ${(m.attendees||[]).includes(u.id)?'checked':''} onchange="leadToggleAtt('${mid}','${u.id}',this.checked)"></label>`; }).join(''); openModal('attendance-modal'); };
-window.leadToggleAtt = async (mid,uid,c) => { await updateDoc(doc(db,'meetings',mid),{attendees:c?arrayUnion(uid):arrayRemove(uid)}); if(c) await setDoc(doc(db,'attendance',`att_${mid}_${uid}`),{meetingId:mid,studentId:uid,checkedInAt:new Date().toISOString()},{merge:true}); };
 
 window.openSignUpEventModal = () => { document.getElementById('signup-event-form').reset(); document.getElementById('sue-date').value=todayStr(); document.getElementById('sue-slots-container').innerHTML=''; window.addSignUpSlotRow(); openModal('signup-event-modal'); };
 window.addSignUpSlotRow = () => { const r=document.createElement('div'); r.className='sue-slot-row flex gap-2'; r.innerHTML=`<input class="sue-label flex-1 px-2.5 py-1.5 border rounded-lg text-xs" placeholder="Slot" required><input type="number" class="sue-qty w-16 px-2 py-1.5 border rounded-lg text-xs" min="1" value="1">`; document.getElementById('sue-slots-container').appendChild(r); };
@@ -861,6 +928,18 @@ window.deleteItemDoc = (col, id) => deleteDoc(doc(db,col,id));
 window.renderBuyRequests = () => {
     const s=document.getElementById('buyreq-subteam'); if(s&&!s.options.length) s.innerHTML=SUBTEAMS.map(x=>`<option>${x}</option>`).join('');
     const f=document.getElementById('buyreq-status-filter')?.value||'all';
+    document.getElementById('buyreq-list').innerHTML=state.buyRequests.filter(r=>f==='all'||(r.status||'Pending')===f).map(r=>{
+        const st=r.status||'Pending', tot=(Number(r.quantity||1)*Number(r.unitCost||0)).toFixed(2), canDel=isAdmin||r.requestedById===currentUser.id;
+        const badgeCls=st==='Approved'?'bg-emerald-100 text-emerald-800':st==='Ordered'?'bg-blue-100 text-blue-800':st==='Received'?'bg-cyan-100 text-cyan-900':st==='Denied'?'bg-red-100 text-red-800':'bg-amber-100 text-amber-900';
+        return `<div class="p-3.5 rounded-xl border bg-gray-50 space-y-2"><div class="flex flex-wrap justify-between items-start gap-2"><div><div class="text-xs font-black">${esc(r.itemName)} (x${r.quantity||1}) • $${tot} <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] ${badgeCls}">${esc(st)}</span></div><div class="text-[11px] text-gray-500">${esc(r.subteam)} • Requested by ${esc(r.requestedByName||'Member')}${r.reviewedByName?` • Reviewed by ${esc(r.reviewedByName)}`:''}</div>${r.reviewNote?`<div class="text-[11px] text-primary font-semibold mt-0.5">Note: ${esc(r.reviewNote)}</div>`:''}</div>${canDel?`<button type="button" onclick="deleteItemDoc('buyRequests','${r.id}')" class="px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`:''}</div>${isAdmin?`<div class="flex flex-wrap gap-1.5 pt-1 border-t"><input id="br-note-${r.id}" placeholder="Optional review note..." value="${esc(r.reviewNote||'')}" class="flex-1 min-w-[140px] px-2 py-1 border rounded-lg text-xs bg-white"><button type="button" onclick="updateBuyRequestStatus('${r.id}','Approved',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-[11px] font-bold">Approve</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Ordered',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-primary text-white rounded-lg text-[11px] font-bold">Ordered</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Received',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-accent_cyan text-white rounded-lg text-[11px] font-bold">Received</button><button type="button" onclick="updateBuyRequestStatus('${r.id}','Denied',document.getElementById('br-note-${r.id}').value)" class="px-2.5 py-1 bg-red-600 text-white rounded-lg text-[11px] font-bold">Deny</button></div>`:`<div class="text-[10px] font-bold text-gray-400 uppercase"><i class="fa-solid fa-lock mr-1"></i>Approval: Admin only</div>`}</div>`;
+    }).join('') || `<p class="text-xs text-gray-400 italic">No buy requests yet.</p>`;
+};
+window.exportBuyRequestsCsv = mode => { if (!isAdmin) return showToast('Admin only', 'error'); const rows=[['Item','Qty','Cost','Subteam','Status','By','ReviewedBy','Note','Reason'],...state.buyRequests.map(r=>[r.itemName,r.quantity,r.unitCost,r.subteam,r.status,r.requestedByName,r.reviewedByName||'',r.reviewNote||'',r.reason])]; if(mode==='copy') return copyText(rows.map(r=>r.join(',')).join('\n'),'Copied!'); downloadCsv(`slipstream_buy_${todayStr()}.csv`,rows); };
+window.generateRecap = () => { const tf=document.getElementById('recap-timeframe')?.value||'week',sub=document.getElementById('recap-subteam')?.value||'all',cut=tf==='today'?todayStr():tf==='week'?daysAgoStr(7):tf==='month'?daysAgoStr(31):''; document.getElementById('recap-content').innerHTML=state.logs.filter(l=>(!cut||l.date>=cut)&&(sub==='all'||l.subteam===sub)).map(l=>`<div class="bg-white rounded-2xl border p-4 flex justify-between text-xs"><span><strong>${esc(l.studentName)}</strong> • ${esc(l.description)}</span><span class="font-bold text-accent_orange">${Number(l.hours||0).toFixed(2)}h</span></div>`).join('') || `<p class="text-xs text-gray-400 italic">No logs in this timeframe.</p>`; };
+window.copyRecapSummary = () => { if (!isLeadOrAdmin()) return showToast('Leads/Admin only', 'error'); copyText(document.getElementById('recap-content').innerText,'Recap copied!'); };
+window.renderQuotesWall = () => { document.getElementById('quotes-count-badge').textContent=`${state.quotes.length} quotes`; document.getElementById('quotes-list').innerHTML=state.quotes.map(q=>{const likes=q.likes||[],liked=likes.includes(currentUser.id),canDel=isAdmin||q.submittedById===currentUser.id; return `<div class="bg-white rounded-2xl border p-4 space-y-2"><p class="text-sm font-bold">&ldquo;${esc(q.text)}&rdquo;</p><p class="text-xs font-extrabold text-primary">&mdash; ${esc(q.speaker)}</p><div class="flex justify-between text-[11px]"><button type="button" onclick="toggleQuoteLike('${q.id}',${liked})" class="font-bold">${likes.length} ♥</button>${canDel?`<button type="button" onclick="deleteItemDoc('quotes','${q.id}')" class="text-red-600 font-bold">Delete</button>`:''}</div></div>`;}).join('') || `<p class="text-xs text-gray-400 italic">No quotes yet.</p>`; };
+window.toggleQuoteLike = (id,liked) => updateDoc(doc(db,'quotes',id),{likes:liked?arrayRemove(currentUser.id):arrayUnion(currentUser.id)});
+
 document.getElementById('calendar-event-form').addEventListener('submit',async e=>{
     e.preventDefault();
     const id=document.getElementById('cal-event-id').value||gid('cal');
@@ -924,7 +1003,6 @@ document.getElementById('task-form').addEventListener('submit',async e=>{e.preve
 document.getElementById('meeting-form').addEventListener('submit',async e=>{e.preventDefault();if(!isLeadOrAdmin())return;const id=document.getElementById('meeting-id').value||gid('mtg'),ex=state.meetings.find(m=>m.id===id);await setDoc(doc(db,'meetings',id),{...(ex||{}),id,title:document.getElementById('meeting-title').value.trim(),date:document.getElementById('meeting-date').value,startTime:document.getElementById('meeting-start').value,endTime:document.getElementById('meeting-end').value,location:document.getElementById('meeting-location').value.trim(),subteam:document.getElementById('meeting-subteam').value,mentorNeeded:document.getElementById('meeting-mentor-needed').checked,status:ex?.status||'scheduled',attendees:ex?.attendees||[],signedUpMentors:ex?.signedUpMentors||[],updatedAt:new Date().toISOString()},{merge:true});closeModal('meeting-modal');showToast('Meeting saved!');});
 document.getElementById('announce-form').addEventListener('submit',async e=>{e.preventDefault();if(!isLeadOrAdmin())return;const id=gid('ann');await setDoc(doc(db,'announcements',id),{id,title:document.getElementById('ann-title').value.trim(),body:document.getElementById('ann-body').value.trim(),priority:document.getElementById('ann-urgent').checked?'urgent':'normal',createdBy:currentUser.id,createdByName:currentUser.name,createdAt:new Date().toISOString(),readBy:[currentUser.id]});closeModal('announce-modal');});
 document.getElementById('signup-event-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('sue'),slots=Array.from(document.querySelectorAll('.sue-slot-row')).map(r=>({id:gid('sl'),label:r.querySelector('.sue-label').value.trim(),quantity:Math.max(1,parseInt(r.querySelector('.sue-qty').value||'1',10)),claims:[]}));await setDoc(doc(db,'signUpEvents',id),{id,title:document.getElementById('sue-title').value.trim(),date:document.getElementById('sue-date').value,slots,createdById:currentUser.id,createdByName:currentUser.name,archived:false,createdAt:new Date().toISOString()});closeModal('signup-event-modal');});
-document.getElementById('calendar-event-form').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('cal-event-id').value||gid('cal');await setDoc(doc(db,'calendarEvents',id),{id,title:document.getElementById('cal-event-title').value.trim(),date:document.getElementById('cal-event-date').value,category:document.getElementById('cal-event-category').value},{merge:true});closeModal('calendar-event-modal');});
 document.getElementById('buyreq-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('buy');await setDoc(doc(db,'buyRequests',id),{id,itemName:document.getElementById('buyreq-item').value.trim(),quantity:Number(document.getElementById('buyreq-qty').value),unitCost:Number(document.getElementById('buyreq-cost').value||0),subteam:document.getElementById('buyreq-subteam').value,vendor:document.getElementById('buyreq-vendor').value.trim(),reason:document.getElementById('buyreq-reason').value.trim(),status:'Pending',requestedById:currentUser.id,requestedByName:currentUser.name,createdAt:new Date().toISOString()});e.target.reset();});
 document.getElementById('quote-form').addEventListener('submit',async e=>{e.preventDefault();const id=gid('qt');await setDoc(doc(db,'quotes',id),{id,text:document.getElementById('quote-text').value.trim(),speaker:document.getElementById('quote-speaker').value.trim(),context:document.getElementById('quote-context').value.trim(),submittedById:currentUser.id,submittedByName:currentUser.name,likes:[],createdAt:new Date().toISOString()});e.target.reset();});
 document.getElementById('lead-resource-form').addEventListener('submit',async e=>{e.preventDefault();const url=safeUrl(document.getElementById('lead-res-url').value.trim());if(!url)return;const id=gid('lr');await setDoc(doc(db,'leadResources',id),{id,title:document.getElementById('lead-res-title').value.trim(),url,subteam:document.getElementById('lead-res-subteam').value,kind:document.getElementById('lead-res-kind').value,note:document.getElementById('lead-res-note').value.trim(),createdById:currentUser.id,createdAt:new Date().toISOString()});e.target.reset();});
