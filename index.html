@@ -473,7 +473,11 @@ body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-co
             <div class="grid grid-cols-2 gap-2"><select id="task-status" class="px-3 py-2 border rounded-xl text-sm bg-white"><option value="todo">To Do</option><option value="in_progress">In Progress</option><option value="needs_review">Needs Review</option><option value="blocked">Blocked</option><option value="done">Done</option></select><input type="date" id="task-deadline" class="px-3 py-2 border rounded-xl text-sm"></div>
             <textarea id="task-desc" rows="2" class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
             <div id="task-assignees-box" class="flex flex-wrap gap-1.5 p-2 bg-gray-50 border rounded-xl"></div>
-            <div id="task-form-footer" class="flex justify-between items-center gap-2 pt-2 border-t">
+            <label id="task-sub-required-wrap" class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer pt-1">
+                <input type="checkbox" id="task-sub-required" checked class="rounded text-primary">
+                <span>Deliverable submission required for this task</span>
+            </label>
+            <div id="task-form-footer" class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
                 <div id="task-edit-actions" class="hidden items-center gap-2">
                     <button type="button" onclick="archiveCurrentTask()" class="px-3 py-2 bg-amber-50 text-amber-800 rounded-xl text-xs font-bold">Archive</button>
                     <button type="button" id="task-delete-btn" onclick="deleteCurrentTask()" class="hidden px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-bold">Delete</button>
@@ -545,6 +549,11 @@ const DEFAULT_EMAIL_SETTINGS = {
     meetingEndStudentBody:`{{meetingTitle}} lasted {{durationLabel}}.\n{{notes}}\nPlease log your build hours here: ${SITE_URL}`,
     meetingEndMentorSubject:'FRC 11727 — Thank You for Mentoring {{meetingTitle}} ({{durationLabel}})',
     meetingEndMentorBody:`Thank you for supporting {{meetingTitle}} ({{durationLabel}}).\n{{notes}}\nTracker: ${SITE_URL}`
+};
+
+window.markAnnouncementRead = async (id) => {
+    if (!currentUser?.id || !id) return;
+    await updateDoc(doc(db, 'announcements', id), { readBy: arrayUnion(currentUser.id) });
 };
 let emailSettings = (() => { try { return { ...DEFAULT_EMAIL_SETTINGS, ...JSON.parse(localStorage.getItem(EMAIL_SETTINGS_KEY) || '{}') }; } catch { return { ...DEFAULT_EMAIL_SETTINGS }; } })();
 
@@ -712,44 +721,35 @@ window.openDashboardSubmissionPortal = () => {
     openTaskModal(target.id);
 };
 
-window.renderKanban = () => {
-    const f = document.getElementById('kanban-subteam-filter'); if(f&&f.options.length<=1) f.innerHTML=`<option value="all">All Subteams</option>`+SUBTEAMS.map(s=>`<option>${s}</option>`).join('');
-    const sub = f?.value||'all'; document.getElementById('archived-tasks-count').textContent = state.tasks.filter(t=>t.archived).length;
-    ['todo','in_progress','needs_review','blocked','done'].forEach(st=>{const items=state.tasks.filter(t=>!t.archived&&(t.status||'todo')===st&&(sub==='all'||t.subteam===sub)); document.getElementById(`kanban-count-${st}`).textContent=items.length; document.getElementById(`kanban-col-${st}`).innerHTML=items.map(t=>`<div draggable="true" ondragstart="handleTaskDragStart(event,'${t.id}')" onclick="openTaskModal('${t.id}')" class="task-card bg-white rounded-xl p-3 border shadow-sm hover:border-primary"><div class="text-xs font-extrabold">${esc(t.title)}</div><div class="text-[10px] text-primary font-bold mt-1">${esc(t.subteam||'')}</div></div>`).join('') || `<p class="text-[11px] text-gray-400 italic text-center py-4">Empty</p>`;});
-};
-window.handleTaskDragStart = (e, id) => {
-    draggedTaskId = id;
-    try { e.dataTransfer.setData('text/plain', id); } catch {}
-};
-window.handleTaskDrop = async (e,st) => {
-    e.preventDefault();
-    e.currentTarget.classList.remove('drag-over');
-    const id = draggedTaskId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
-    const t = state.tasks.find(x => x.id === id);
-    draggedTaskId = null;
-    if(!t||t.status===st) return;
-    t.status=st; t.updatedAt=new Date().toISOString();
-    renderKanban();
-    await setDoc(doc(db,'tasks',t.id),t,{merge:true});
-};
-window.openTaskModal = (id=null) => {
+window.openTaskModal = (id=null, submitOnly=false) => {
     const ex=id?state.tasks.find(x=>x.id===id):null;
-    document.getElementById('task-modal-title').textContent=ex?'Edit Task':'New Task';
+    const canEdit = isLeadOrAdmin() && !submitOnly;
+    if (!ex && !isLeadOrAdmin()) return showToast('Only Leads or Admin can create tasks.', 'error');
+    document.getElementById('task-modal-title').textContent = ex ? (canEdit ? 'Edit Task' : 'Submit Deliverable') : 'New Task';
     document.getElementById('task-id').value=ex?.id||''; document.getElementById('task-title').value=ex?.title||'';
     document.getElementById('task-project').innerHTML=(state.projects.length?state.projects:[{id:'proj_default',name:'General'}]).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
     document.getElementById('task-subteam').innerHTML=SUBTEAMS.map(s=>`<option ${s===ex?.subteam?'selected':''}>${s}</option>`).join('');
     document.getElementById('task-status').value=ex?.status||'todo'; document.getElementById('task-deadline').value=ex?.deadline||'';
     document.getElementById('task-desc').value=ex?.description||'';
+    const subReqEl = document.getElementById('task-sub-required');
+    if (subReqEl) subReqEl.checked = ex ? ex.submissionRequired !== false : true;
     const set=new Set(ex?.assignees||[]);
-    document.getElementById('task-assignees-box').innerHTML=state.students.filter(s=>!s.archived).map(u=>`<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id)?'checked':''}>${esc(u.name)}</label>`).join('');
+    document.getElementById('task-assignees-box').innerHTML=state.students.filter(s=>!s.archived).map(u=>`<label class="inline-flex items-center gap-1 px-2 py-1 bg-white border rounded-lg text-[11px] font-semibold"><input type="checkbox" class="task-cb" value="${u.id}" ${set.has(u.id)?'checked':''} ${canEdit?'':'disabled'}>${esc(u.name)}</label>`).join('');
+    ['task-title','task-project','task-subteam','task-status','task-deadline','task-desc','task-sub-required'].forEach(fid => {
+        const el = document.getElementById(fid);
+        if (el) el.disabled = !canEdit;
+    });
+    const footer = document.getElementById('task-form-footer');
+    if (footer) { footer.classList.toggle('hidden', !canEdit); footer.classList.toggle('flex', canEdit); }
     const editActions = document.getElementById('task-edit-actions');
     if (editActions) {
-        editActions.classList.toggle('hidden', !ex);
-        editActions.classList.toggle('flex', Boolean(ex));
+        editActions.classList.toggle('hidden', !ex || !canEdit);
+        editActions.classList.toggle('flex', Boolean(ex && canEdit));
     }
-    document.getElementById('task-delete-btn').classList.toggle('hidden',!ex||!isAdmin);
-    document.getElementById('task-submission-wrap').classList.toggle('hidden', !ex);
-    if (ex) {
+    document.getElementById('task-delete-btn').classList.toggle('hidden',!ex||!isAdmin||!canEdit);
+    const showSub = Boolean(ex && ex.submissionRequired !== false);
+    document.getElementById('task-submission-wrap').classList.toggle('hidden', !showSub);
+    if (showSub) {
         const mySub = state.taskSubmissions.find(s => s.taskId === ex.id && s.submittedById === currentUser.id);
         const badge = document.getElementById('task-sub-status-badge');
         badge.textContent = mySub ? `Submitted (${mySub.deliverableType || 'Deliverable'})` : 'Not submitted';
@@ -775,7 +775,7 @@ window.submitTaskDeliverable = async () => {
     const id=gid('tsub');
     await setDoc(doc(db,'taskSubmissions',id),{id,taskId:t.id,taskTitle:t.title,subteam:t.subteam||'',deliverableType:type,url,note,submittedById:currentUser.id,submittedByName:currentUser.name,createdAt:new Date().toISOString()});
     if (ready && t.status !== 'done') await updateDoc(doc(db,'tasks',t.id),{status:'needs_review',updatedAt:new Date().toISOString()});
-    showToast('Deliverable submitted to Leads Hub!'); openTaskModal(t.id);
+    showToast('Deliverable submitted to Leads Hub!'); openTaskModal(t.id, true);
 };
 
 window.renderMeetingsTab = () => {
